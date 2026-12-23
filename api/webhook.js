@@ -6,7 +6,7 @@ export default async function handler(req, res) {
     const chatId = message.chat.id;
     const token = process.env.BOT_TOKEN;
 
-    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
