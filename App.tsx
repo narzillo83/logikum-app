@@ -5,7 +5,7 @@ import {
   ChevronLeft, Star, Zap, Target, BarChart3, RefreshCw,
   Edit3, Check, AlertCircle, Layers, Scale, Car, PieChart, Ruler,
   Triangle, Box, Percent, Clock, Divide, Plus, Brain, ShieldCheck, Trash2, Search, Puzzle, GraduationCap, ShoppingBag, Wrench, Undo2, AlertTriangle,
-  Hash
+  Hash, Cloud, HardDrive
 } from 'lucide-react';
 
 // ============================================================================
@@ -6036,6 +6036,208 @@ function CalculatorDrawer({ isOpen, onClose }) {
 // ГЛАВНОЕ ПРИЛОЖЕНИЕ «ЛОГИКУМ»
 // ============================================================================
 
+// ============================================================================
+// СИНХРОНИЗАЦИЯ ПРОГРЕССА: TELEGRAM CLOUDSTORAGE + LOCALSTORAGE (FALLBACK)
+// ============================================================================
+
+const PROGRESS_KEY = 'matlab_trainer_v3';
+const SYNC_META_KEY = 'logikum_sync_meta_v1';
+const CLOUD_CHUNK_SIZE = 3500; // Безопасный запас ниже лимита Telegram CloudStorage (4096 символов)
+const CLOUD_MAX_CHUNKS = 24;   // Страховка от раздувания ключей
+const CLOUD_DEBOUNCE_MS = 600;
+
+function getTelegramCloudStorage(): any | null {
+  try {
+    const wa = (window as any)?.Telegram?.WebApp;
+    if (!wa?.CloudStorage) return null;
+    if (typeof wa.isVersionAtLeast === 'function' && !wa.isVersionAtLeast('6.9')) {
+      return null;
+    }
+    if (
+      typeof wa.CloudStorage.getItem !== 'function' ||
+      typeof wa.CloudStorage.setItem !== 'function'
+    ) {
+      return null;
+    }
+    return wa.CloudStorage;
+  } catch {
+    return null;
+  }
+}
+
+function cloudCall<T>(executor: (done: (err: any, val: T) => void) => void): Promise<T> {
+  return new Promise((resolve, reject) => {
+    try {
+      executor((err, val) => {
+        if (err) reject(err);
+        else resolve(val);
+      });
+    } catch (e) {
+      reject(e);
+    }
+  });
+}
+
+function readLocalMeta() {
+  try {
+    const raw = localStorage.getItem(SYNC_META_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        updatedAt: Number(parsed?.updatedAt) || 0,
+        lastResetAt: Number(parsed?.lastResetAt) || 0,
+      };
+    }
+  } catch {}
+  return { updatedAt: 0, lastResetAt: 0 };
+}
+
+function writeLocalMeta(meta: { updatedAt: number; lastResetAt: number }) {
+  try {
+    localStorage.setItem(SYNC_META_KEY, JSON.stringify(meta));
+  } catch {}
+}
+
+async function cloudGetRaw(cs: any, key: string): Promise<string | null> {
+  const val = await cloudCall<string>((cb) => cs.getItem(key, cb));
+  if (!val) return null;
+  return val;
+}
+
+async function cloudSetRaw(cs: any, key: string, value: string): Promise<void> {
+  await cloudCall<boolean>((cb) => cs.setItem(key, value, cb));
+}
+
+async function cloudRemoveKeys(cs: any, keys: string[]): Promise<void> {
+  if (!keys.length) return;
+  if (typeof cs.removeItems === 'function') {
+    await cloudCall<boolean>((cb) => cs.removeItems(keys, cb));
+  } else if (typeof cs.removeItem === 'function') {
+    for (const k of keys) {
+      await cloudCall<boolean>((cb) => cs.removeItem(k, cb));
+    }
+  }
+}
+
+async function cloudGetJSON(cs: any, baseKey: string): Promise<{ exists: boolean; value: any }> {
+  try {
+    const raw = await cloudGetRaw(cs, baseKey);
+    if (raw === null || raw === '') return { exists: false, value: null };
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object' && typeof parsed.__chunks === 'number') {
+      const count = Math.min(Math.max(0, parsed.__chunks), CLOUD_MAX_CHUNKS);
+      if (count === 0) return { exists: false, value: null };
+      const chunkKeys = Array.from({ length: count }, (_, i) => `${baseKey}_${i}`);
+      let parts: string[] = [];
+      if (typeof cs.getItems === 'function') {
+        const map = await cloudCall<Record<string, string>>((cb) => cs.getItems(chunkKeys, cb));
+        parts = chunkKeys.map((k) => map?.[k] ?? '');
+      } else {
+        parts = await Promise.all(chunkKeys.map(async (k) => (await cloudGetRaw(cs, k)) ?? ''));
+      }
+      if (parts.some((p) => p === '')) return { exists: false, value: null };
+      return { exists: true, value: JSON.parse(parts.join('')) };
+    }
+    return { exists: true, value: parsed };
+  } catch {
+    return { exists: false, value: null };
+  }
+}
+
+async function cloudSetJSON(cs: any, baseKey: string, value: any): Promise<void> {
+  const prevRaw = await cloudGetRaw(cs, baseKey).catch(() => null);
+  let prevChunks = 0;
+  try {
+    const prevParsed = prevRaw ? JSON.parse(prevRaw) : null;
+    if (prevParsed && typeof prevParsed.__chunks === 'number') {
+      prevChunks = prevParsed.__chunks;
+    }
+  } catch {}
+
+  if (value === null || value === undefined) {
+    const keysToRemove = [baseKey];
+    for (let i = 0; i < prevChunks; i++) keysToRemove.push(`${baseKey}_${i}`);
+    await cloudRemoveKeys(cs, keysToRemove);
+    return;
+  }
+
+  const serialized = JSON.stringify(value);
+  if (serialized.length <= CLOUD_CHUNK_SIZE) {
+    await cloudSetRaw(cs, baseKey, serialized);
+    if (prevChunks > 0) {
+      const stale = Array.from({ length: prevChunks }, (_, i) => `${baseKey}_${i}`);
+      await cloudRemoveKeys(cs, stale).catch(() => {});
+    }
+    return;
+  }
+
+  const chunks: string[] = [];
+  for (let i = 0; i < serialized.length; i += CLOUD_CHUNK_SIZE) {
+    chunks.push(serialized.slice(i, i + CLOUD_CHUNK_SIZE));
+  }
+  if (chunks.length > CLOUD_MAX_CHUNKS) {
+    return;
+  }
+  for (let i = 0; i < chunks.length; i++) {
+    await cloudSetRaw(cs, `${baseKey}_${i}`, chunks[i]);
+  }
+  await cloudSetRaw(cs, baseKey, JSON.stringify({ __chunks: chunks.length }));
+  if (prevChunks > chunks.length) {
+    const stale: string[] = [];
+    for (let i = chunks.length; i < prevChunks; i++) stale.push(`${baseKey}_${i}`);
+    await cloudRemoveKeys(cs, stale).catch(() => {});
+  }
+}
+
+function mergeProgressData(localProg: any, cloudProg: any) {
+  const a = localProg || DEFAULT_PROGRESS;
+  const b = cloudProg || DEFAULT_PROGRESS;
+
+  const topicStats: Record<string, any> = {};
+  const topicIds = new Set([...Object.keys(a.topicStats || {}), ...Object.keys(b.topicStats || {})]);
+  topicIds.forEach((id) => {
+    const sa = a.topicStats?.[id] || { solved: 0, errors: 0 };
+    const sb = b.topicStats?.[id] || { solved: 0, errors: 0 };
+    topicStats[id] = {
+      solved: Math.max(Number(sa.solved) || 0, Number(sb.solved) || 0),
+      errors: Math.max(Number(sa.errors) || 0, Number(sb.errors) || 0),
+    };
+  });
+
+  const dailyLog: Record<string, any> = {};
+  const dayKeys = new Set([...Object.keys(a.dailyLog || {}), ...Object.keys(b.dailyLog || {})]);
+  dayKeys.forEach((dk) => {
+    const da = a.dailyLog?.[dk] || { solved: 0, errors: 0, activeSeconds: 0 };
+    const db = b.dailyLog?.[dk] || { solved: 0, errors: 0, activeSeconds: 0 };
+    dailyLog[dk] = {
+      solved: Math.max(Number(da.solved) || 0, Number(db.solved) || 0),
+      errors: Math.max(Number(da.errors) || 0, Number(db.errors) || 0),
+      activeSeconds: Math.max(Number(da.activeSeconds) || 0, Number(db.activeSeconds) || 0),
+    };
+  });
+
+  const seen = new Set<string>();
+  const history: any[] = [];
+  [...(Array.isArray(a.history) ? a.history : []), ...(Array.isArray(b.history) ? b.history : [])].forEach((item) => {
+    if (!item || typeof item !== 'object') return;
+    const sig = `${item.time || ''}|${item.topic || ''}|${item.ok ? '1' : '0'}`;
+    if (seen.has(sig)) return;
+    seen.add(sig);
+    history.push(item);
+  });
+
+  return { topicStats, dailyLog, history: history.slice(0, 15) };
+}
+
+function hasAnyProgress(prog: any): boolean {
+  if (!prog || typeof prog !== 'object') return false;
+  return (
+    Object.keys(prog.topicStats || {}).length > 0 ||
+    Object.keys(prog.dailyLog || {}).length > 0 ||
+    (Array.isArray(prog.history) && prog.history.length > 0)
+  );
+}
+
 const IDLE_LIMIT_SECONDS = 45;
 const RESET_SETTINGS_KEY = 'chislograd_reset_settings_v5';
 
@@ -6103,7 +6305,7 @@ export default function App() {
 
   const [progress, setProgress] = useState(() => {
     try {
-      const saved = localStorage.getItem('matlab_trainer_v3');
+      const saved = localStorage.getItem(PROGRESS_KEY);
       if (saved) return { ...DEFAULT_PROGRESS, ...JSON.parse(saved) };
       const old = localStorage.getItem('math_trainer_45_pro_v2') || localStorage.getItem('math_trainer_45_pro_v1');
       if (old) {
@@ -6120,12 +6322,6 @@ export default function App() {
     }
   });
 
-  useEffect(() => {
-    try {
-      localStorage.setItem('matlab_trainer_v3', JSON.stringify(progress));
-    } catch {}
-  }, [progress]);
-
   // Сохранённые текущие задания по каждой связке (тема:режим)
   const [activeTasks, setActiveTasks] = useState(() => {
     try {
@@ -6134,12 +6330,6 @@ export default function App() {
     } catch {}
     return {};
   });
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(ACTIVE_TASKS_KEY, JSON.stringify(activeTasks));
-    } catch {}
-  }, [activeTasks]);
 
   // Последняя открытая сессия практики (для быстрого возврата из Бар-моделей / Главной)
   const [lastSession, setLastSession] = useState(() => {
@@ -6150,12 +6340,15 @@ export default function App() {
     return null;
   });
 
-  useEffect(() => {
-    try {
-      if (lastSession) localStorage.setItem(LAST_SESSION_KEY, JSON.stringify(lastSession));
-      else localStorage.removeItem(LAST_SESSION_KEY);
-    } catch {}
-  }, [lastSession]);
+  // Статус синхронизации: 'local' | 'syncing' | 'cloud' | 'error'
+  const [cloudStatus, setCloudStatus] = useState<'local' | 'syncing' | 'cloud' | 'error'>(() =>
+    getTelegramCloudStorage() ? 'syncing' : 'local'
+  );
+  const cloudHydratedRef = useRef(false);
+  const pendingCloudSyncRef = useRef<any>(null);
+  const cloudTimerRef = useRef<any>(null);
+  const syncMetaRef = useRef(readLocalMeta());
+  const skipNextCloudWriteRef = useRef(false);
 
   // Навигация: 'map' | 'lesson' | 'tips' | 'parents'
   const [view, setView] = useState('map');
@@ -6176,11 +6369,259 @@ export default function App() {
     return DEFAULT_RESET_SETTINGS;
   });
 
+  // Немедленное сохранение в localStorage (всегда работает как кэш и запасной вариант)
+  useEffect(() => {
+    try {
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+    } catch {}
+  }, [progress]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(ACTIVE_TASKS_KEY, JSON.stringify(activeTasks));
+    } catch {}
+  }, [activeTasks]);
+
+  useEffect(() => {
+    try {
+      if (lastSession) localStorage.setItem(LAST_SESSION_KEY, JSON.stringify(lastSession));
+      else localStorage.removeItem(LAST_SESSION_KEY);
+    } catch {}
+  }, [lastSession]);
+
   useEffect(() => {
     try {
       localStorage.setItem(RESET_SETTINGS_KEY, JSON.stringify(resetSettings));
     } catch {}
   }, [resetSettings]);
+
+  const flushCloudSnapshot = async (snapshot: any) => {
+    const cs = getTelegramCloudStorage();
+    if (!cs || !snapshot) return;
+    try {
+      await Promise.all([
+        cloudSetJSON(cs, PROGRESS_KEY, snapshot.progress),
+        cloudSetJSON(cs, ACTIVE_TASKS_KEY, snapshot.activeTasks),
+        cloudSetJSON(cs, LAST_SESSION_KEY, snapshot.lastSession),
+        cloudSetJSON(cs, RESET_SETTINGS_KEY, snapshot.resetSettings),
+        cloudSetJSON(cs, SYNC_META_KEY, snapshot.meta),
+      ]);
+      setCloudStatus('cloud');
+    } catch {
+      setCloudStatus('error');
+    }
+  };
+
+  // Первичная загрузка и объединение данных из Telegram CloudStorage при запуске
+  useEffect(() => {
+    const cs = getTelegramCloudStorage();
+    if (!cs) {
+      setCloudStatus('local');
+      cloudHydratedRef.current = true;
+      return;
+    }
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const [cloudMetaRes, cloudProgRes, cloudTasksRes, cloudSessionRes, cloudResetRes] =
+          await Promise.all([
+            cloudGetJSON(cs, SYNC_META_KEY),
+            cloudGetJSON(cs, PROGRESS_KEY),
+            cloudGetJSON(cs, ACTIVE_TASKS_KEY),
+            cloudGetJSON(cs, LAST_SESSION_KEY),
+            cloudGetJSON(cs, RESET_SETTINGS_KEY),
+          ]);
+        if (cancelled) return;
+
+        const localMeta = readLocalMeta();
+        const cloudMeta = {
+          updatedAt: Number(cloudMetaRes.value?.updatedAt) || 0,
+          lastResetAt: Number(cloudMetaRes.value?.lastResetAt) || 0,
+        };
+
+        const localProg = (() => {
+          try {
+            const s = localStorage.getItem(PROGRESS_KEY);
+            return s ? { ...DEFAULT_PROGRESS, ...JSON.parse(s) } : DEFAULT_PROGRESS;
+          } catch {
+            return DEFAULT_PROGRESS;
+          }
+        })();
+        const localTasks = (() => {
+          try {
+            const s = localStorage.getItem(ACTIVE_TASKS_KEY);
+            return s ? JSON.parse(s) || {} : {};
+          } catch {
+            return {};
+          }
+        })();
+        const localSession = (() => {
+          try {
+            const s = localStorage.getItem(LAST_SESSION_KEY);
+            return s ? JSON.parse(s) : null;
+          } catch {
+            return null;
+          }
+        })();
+        const localReset = (() => {
+          try {
+            const s = localStorage.getItem(RESET_SETTINGS_KEY);
+            return s ? { ...DEFAULT_RESET_SETTINGS, ...JSON.parse(s) } : DEFAULT_RESET_SETTINGS;
+          } catch {
+            return DEFAULT_RESET_SETTINGS;
+          }
+        })();
+
+        const cloudHasAny =
+          cloudProgRes.exists || cloudTasksRes.exists || cloudSessionRes.exists || cloudResetRes.exists;
+        const localHasAny =
+          hasAnyProgress(localProg) ||
+          Object.keys(localTasks).length > 0 ||
+          Boolean(localSession) ||
+          localMeta.updatedAt > 0;
+
+        let nextProg = localProg;
+        let nextTasks = localTasks;
+        let nextSession = localSession;
+        let nextReset = localReset;
+        let nextMeta = { ...localMeta };
+        let shouldPushToCloud = false;
+
+        if (!cloudHasAny && localHasAny) {
+          // Первый запуск с CloudStorage: переносим локальный прогресс в облако
+          nextMeta = {
+            updatedAt: Math.max(localMeta.updatedAt, Date.now()),
+            lastResetAt: localMeta.lastResetAt,
+          };
+          shouldPushToCloud = true;
+        } else if (cloudHasAny && !localHasAny) {
+          // Новое устройство (например, компьютер): полностью подтягиваем данные из облака
+          nextProg = cloudProgRes.exists ? { ...DEFAULT_PROGRESS, ...cloudProgRes.value } : DEFAULT_PROGRESS;
+          nextTasks = cloudTasksRes.exists && cloudTasksRes.value ? cloudTasksRes.value : {};
+          nextSession = cloudSessionRes.exists ? cloudSessionRes.value : null;
+          nextReset = cloudResetRes.exists
+            ? { ...DEFAULT_RESET_SETTINGS, ...cloudResetRes.value }
+            : DEFAULT_RESET_SETTINGS;
+          nextMeta = cloudMeta;
+        } else if (cloudHasAny && localHasAny) {
+          if (cloudMeta.lastResetAt > localMeta.lastResetAt) {
+            // На другом устройстве был сброс статистики — принимаем состояние облака
+            nextProg = cloudProgRes.exists ? { ...DEFAULT_PROGRESS, ...cloudProgRes.value } : DEFAULT_PROGRESS;
+            nextTasks = cloudTasksRes.exists && cloudTasksRes.value ? cloudTasksRes.value : {};
+            nextSession = cloudSessionRes.exists ? cloudSessionRes.value : null;
+            nextReset = cloudResetRes.exists
+              ? { ...DEFAULT_RESET_SETTINGS, ...cloudResetRes.value }
+              : DEFAULT_RESET_SETTINGS;
+            nextMeta = cloudMeta;
+          } else {
+            // Объединяем прогресс без потерь с обеих сторон
+            const cloudProg = cloudProgRes.exists
+              ? { ...DEFAULT_PROGRESS, ...cloudProgRes.value }
+              : DEFAULT_PROGRESS;
+            nextProg = mergeProgressData(localProg, cloudProg);
+            const cloudIsNewer = cloudMeta.updatedAt > localMeta.updatedAt;
+            nextTasks = cloudIsNewer
+              ? (cloudTasksRes.exists && cloudTasksRes.value ? cloudTasksRes.value : localTasks)
+              : localTasks;
+            nextSession = cloudIsNewer
+              ? (cloudSessionRes.exists ? cloudSessionRes.value : localSession)
+              : localSession;
+            nextReset = cloudIsNewer
+              ? (cloudResetRes.exists ? { ...DEFAULT_RESET_SETTINGS, ...cloudResetRes.value } : localReset)
+              : localReset;
+            nextMeta = {
+              updatedAt: Math.max(localMeta.updatedAt, cloudMeta.updatedAt),
+              lastResetAt: Math.max(localMeta.lastResetAt, cloudMeta.lastResetAt),
+            };
+            shouldPushToCloud = JSON.stringify(nextProg) !== JSON.stringify(cloudProg);
+          }
+        }
+
+        syncMetaRef.current = nextMeta;
+        writeLocalMeta(nextMeta);
+        skipNextCloudWriteRef.current = true;
+        setProgress(nextProg);
+        setActiveTasks(nextTasks);
+        setLastSession(nextSession);
+        setResetSettings(nextReset);
+        cloudHydratedRef.current = true;
+
+        if (shouldPushToCloud) {
+          await flushCloudSnapshot({
+            progress: nextProg,
+            activeTasks: nextTasks,
+            lastSession: nextSession,
+            resetSettings: nextReset,
+            meta: nextMeta,
+          });
+        } else {
+          setCloudStatus('cloud');
+        }
+      } catch {
+        if (!cancelled) {
+          cloudHydratedRef.current = true;
+          setCloudStatus('error');
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Отложенная отправка изменений в Telegram CloudStorage (чтобы не спамить API)
+  useEffect(() => {
+    if (!cloudHydratedRef.current) return;
+    if (skipNextCloudWriteRef.current) {
+      skipNextCloudWriteRef.current = false;
+      return;
+    }
+    const cs = getTelegramCloudStorage();
+    if (!cs) return;
+
+    const nextMeta = {
+      updatedAt: Date.now(),
+      lastResetAt: syncMetaRef.current.lastResetAt || 0,
+    };
+    syncMetaRef.current = nextMeta;
+    writeLocalMeta(nextMeta);
+
+    const snapshot = { progress, activeTasks, lastSession, resetSettings, meta: nextMeta };
+    pendingCloudSyncRef.current = snapshot;
+
+    if (cloudTimerRef.current) clearTimeout(cloudTimerRef.current);
+    cloudTimerRef.current = setTimeout(() => {
+      const toSend = pendingCloudSyncRef.current;
+      pendingCloudSyncRef.current = null;
+      flushCloudSnapshot(toSend);
+    }, CLOUD_DEBOUNCE_MS);
+  }, [progress, activeTasks, lastSession, resetSettings]);
+
+  // Сразу отправляем несохранённый снимок при сворачивании/закрытии Telegram Mini App
+  useEffect(() => {
+    const flushNow = () => {
+      if (cloudTimerRef.current) {
+        clearTimeout(cloudTimerRef.current);
+        cloudTimerRef.current = null;
+      }
+      if (pendingCloudSyncRef.current) {
+        const toSend = pendingCloudSyncRef.current;
+        pendingCloudSyncRef.current = null;
+        flushCloudSnapshot(toSend);
+      }
+    };
+    const onVis = () => {
+      if (document.hidden) flushNow();
+    };
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('pagehide', flushNow);
+    return () => {
+      document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('pagehide', flushNow);
+    };
+  }, []);
 
   // Автосброс статистики по расписанию (проверка при запуске и каждые 30 сек)
   useEffect(() => {
@@ -6188,6 +6629,10 @@ export default function App() {
       if (resetSettings.mode === 'never') return;
       const cycleKey = getResetCycleKey(resetSettings, new Date());
       if (!cycleKey || resetSettings.lastResetKey === cycleKey) return;
+      const nowTs = Date.now();
+      const nextMeta = { updatedAt: nowTs, lastResetAt: nowTs };
+      syncMetaRef.current = nextMeta;
+      writeLocalMeta(nextMeta);
       setProgress(DEFAULT_PROGRESS);
       setActiveTasks({});
       setLastSession(null);
@@ -7119,17 +7564,53 @@ export default function App() {
                   )}
                 </div>
 
-                <div className="pt-4 mt-4 border-t border-slate-100 flex justify-end">
+                <div className="pt-4 mt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                  <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
+                    {cloudStatus === 'cloud' ? (
+                      <>
+                        <Cloud className="w-3.5 h-3.5 text-sky-500" />
+                        <span>Синхронизировано с облаком Telegram</span>
+                      </>
+                    ) : cloudStatus === 'syncing' ? (
+                      <>
+                        <RefreshCw className="w-3.5 h-3.5 text-sky-500 animate-spin" />
+                        <span>Синхронизация с Telegram…</span>
+                      </>
+                    ) : cloudStatus === 'error' ? (
+                      <>
+                        <HardDrive className="w-3.5 h-3.5 text-amber-500" />
+                        <span>Сохранено локально (облако недоступно)</span>
+                      </>
+                    ) : (
+                      <>
+                        <HardDrive className="w-3.5 h-3.5 text-slate-400" />
+                        <span>Сохраняется локально</span>
+                      </>
+                    )}
+                  </div>
                   <button
                     onClick={() => {
                       sfx.click();
                       if (window.confirm('Сбросить всю статистику занятий?')) {
+                        const nowTs = Date.now();
+                        const nextMeta = { updatedAt: nowTs, lastResetAt: nowTs };
+                        syncMetaRef.current = nextMeta;
+                        writeLocalMeta(nextMeta);
                         setProgress(DEFAULT_PROGRESS);
                         setActiveTasks({});
                         setLastSession(null);
-                        localStorage.removeItem('matlab_trainer_v3');
+                        localStorage.removeItem(PROGRESS_KEY);
                         localStorage.removeItem(ACTIVE_TASKS_KEY);
                         localStorage.removeItem(LAST_SESSION_KEY);
+                        if (getTelegramCloudStorage()) {
+                          flushCloudSnapshot({
+                            progress: DEFAULT_PROGRESS,
+                            activeTasks: {},
+                            lastSession: null,
+                            resetSettings,
+                            meta: nextMeta,
+                          });
+                        }
                       }
                     }}
                     className="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1"
