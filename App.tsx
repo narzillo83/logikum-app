@@ -5,7 +5,7 @@ import {
   ChevronLeft, Star, Zap, Target, BarChart3, RefreshCw,
   Edit3, Check, AlertCircle, Layers, Scale, Car, PieChart, Ruler,
   Triangle, Box, Percent, Clock, Divide, Plus, Brain, ShieldCheck, Trash2, Search, Puzzle, GraduationCap, ShoppingBag, Wrench, Undo2, AlertTriangle,
-  Hash, Cloud, HardDrive
+  Hash, Cloud, HardDrive, Flame
 } from 'lucide-react';
 
 // ============================================================================
@@ -5846,195 +5846,6 @@ function WeeklyActivityChart({ dailyLog }) {
 }
 
 // ============================================================================
-// ============================================================================
-// ПРОСТОЙ КАЛЬКУЛЯТОР (РЯДОМ С ЧЕРНОВИКОМ)
-// ============================================================================
-
-function safeCalcEval(expr) {
-  const cleaned = String(expr || '')
-    .replace(/×/g, '*')
-    .replace(/÷/g, '/')
-    .replace(/−/g, '-')
-    .replace(/,/g, '.')
-    .replace(/\s+/g, '');
-  if (!cleaned || !/^[0-9.+\-*/()]+$/.test(cleaned)) return null;
-  try {
-    // Безопасный разбор без произвольного кода: допустимы только числа и операторы
-    const tokens = cleaned.match(/\d*\.\d+|\d+|[+\-*/()]/g);
-    if (!tokens || tokens.join('') !== cleaned) return null;
-    let pos = 0;
-    const peek = () => tokens[pos];
-    const consume = () => tokens[pos++];
-
-    const parsePrimary = () => {
-      const t = peek();
-      if (t === '(') {
-        consume();
-        const v = parseAddSub();
-        if (peek() !== ')') return NaN;
-        consume();
-        return v;
-      }
-      if (t === '-') {
-        consume();
-        return -parsePrimary();
-      }
-      const num = Number(consume());
-      return Number.isFinite(num) ? num : NaN;
-    };
-
-    const parseMulDiv = () => {
-      let left = parsePrimary();
-      while (peek() === '*' || peek() === '/') {
-        const op = consume();
-        const right = parsePrimary();
-        if (op === '/') {
-          if (right === 0) return NaN;
-          left = left / right;
-        } else {
-          left = left * right;
-        }
-      }
-      return left;
-    };
-
-    const parseAddSub = () => {
-      let left = parseMulDiv();
-      while (peek() === '+' || peek() === '-') {
-        const op = consume();
-        const right = parseMulDiv();
-        left = op === '+' ? left + right : left - right;
-      }
-      return left;
-    };
-
-    const res = parseAddSub();
-    if (pos !== tokens.length || !Number.isFinite(res)) return null;
-    return Number(res.toFixed(6)).toString().replace('.', ',');
-  } catch {
-    return null;
-  }
-}
-
-function CalculatorDrawer({ isOpen, onClose }) {
-  const [expr, setExpr] = useState('');
-  const [result, setResult] = useState('');
-
-  if (!isOpen) return null;
-
-  const append = (val) => {
-    sfx.click();
-    if (result && /^[0-9,]$/.test(val)) {
-      setExpr(val);
-      setResult('');
-      return;
-    }
-    if (result && /^[+−×÷]$/.test(val)) {
-      setExpr(result + val);
-      setResult('');
-      return;
-    }
-    setExpr((e) => e + val);
-  };
-
-  const handleEqual = () => {
-    sfx.click();
-    const out = safeCalcEval(expr);
-    if (out === null) {
-      setResult('Ошибка');
-    } else {
-      setResult(out);
-    }
-  };
-
-  const handleClear = () => {
-    sfx.click();
-    setExpr('');
-    setResult('');
-  };
-
-  const handleBackspace = () => {
-    sfx.click();
-    setExpr((e) => e.slice(0, -1));
-    setResult('');
-  };
-
-  const buttons = [
-    ['7', '8', '9', '÷'],
-    ['4', '5', '6', '×'],
-    ['1', '2', '3', '−'],
-    ['0', ',', '=', '+'],
-  ];
-
-  return (
-    <div className="fixed bottom-4 right-4 z-50 w-[264px] bg-white rounded-3xl border border-slate-200 shadow-2xl overflow-hidden">
-      <div className="px-4 py-2.5 bg-slate-900 text-white flex items-center justify-between">
-        <div className="flex items-center gap-1.5 text-xs font-extrabold">
-          <Calculator className="w-4 h-4 text-sky-400" /> Калькулятор
-        </div>
-        <button
-          onClick={onClose}
-          className="text-slate-300 hover:text-white text-xs font-bold px-1.5 py-0.5 rounded-lg hover:bg-white/10"
-          aria-label="Закрыть калькулятор"
-        >
-          ✕
-        </button>
-      </div>
-
-      <div className="p-3 bg-slate-50 border-b border-slate-200 text-right">
-        <div className="text-xs font-mono text-slate-500 min-h-[16px] truncate">
-          {expr || '0'}
-        </div>
-        <div className="text-xl font-extrabold font-mono text-slate-900 min-h-[28px] truncate">
-          {result || (expr ? '' : '0')}
-        </div>
-      </div>
-
-      <div className="p-3 space-y-2">
-        <div className="grid grid-cols-2 gap-1.5">
-          <button
-            onClick={handleClear}
-            className="py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold"
-          >
-            Очистить (C)
-          </button>
-          <button
-            onClick={handleBackspace}
-            className="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold"
-          >
-            ⌫ Стереть
-          </button>
-        </div>
-
-        <div className="grid grid-cols-4 gap-1.5">
-          {buttons.flat().map((b) => {
-            const isOp = '÷×−+'.includes(b);
-            const isEq = b === '=';
-            return (
-              <button
-                key={b}
-                onClick={() => (isEq ? handleEqual() : append(b))}
-                className={`py-2.5 rounded-xl font-extrabold text-sm transition ${
-                  isEq
-                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                    : isOp
-                      ? 'bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200'
-                      : 'bg-slate-100 hover:bg-slate-200 text-slate-900'
-                }`}
-              >
-                {b}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ============================================================================
-// ГЛАВНОЕ ПРИЛОЖЕНИЕ «ЛОГИКУМ»
-// ============================================================================
 
 // ============================================================================
 // СИНХРОНИЗАЦИЯ ПРОГРЕССА: TELEGRAM CLOUDSTORAGE + LOCALSTORAGE (FALLBACK)
@@ -6226,7 +6037,13 @@ function mergeProgressData(localProg: any, cloudProg: any) {
     history.push(item);
   });
 
-  return { topicStats, dailyLog, history: history.slice(0, 15) };
+  return {
+    topicStats,
+    dailyLog,
+    history: history.slice(0, 15),
+    streak: Math.max(Number(a.streak) || 0, Number(b.streak) || 0),
+    bestStreak: Math.max(Number(a.bestStreak) || 0, Number(b.bestStreak) || 0),
+  };
 }
 
 function hasAnyProgress(prog: any): boolean {
@@ -6244,7 +6061,9 @@ const RESET_SETTINGS_KEY = 'chislograd_reset_settings_v5';
 const DEFAULT_PROGRESS = {
   topicStats: {}, // { [topicId]: { solved: number, errors: number } }
   dailyLog: {},   // { [YYYY-MM-DD]: { solved: number, errors: number, activeSeconds: number } }
-  history: []
+  history: [],
+  streak: 0,      // Серия правильных ответов подряд (огонёк)
+  bestStreak: 0   // Лучшая серия за всё время
 };
 
 const DEFAULT_RESET_SETTINGS = {
@@ -6357,7 +6176,6 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [soundOn, setSoundOn] = useState(true);
   const [confettiKey, setConfettiKey] = useState(0);
-  const [calcOpen, setCalcOpen] = useState(false);
   const [showMemo, setShowMemo] = useState(false);
 
   // Настройки автоматического сброса статистики ('never' | 'daily' | 'time')
@@ -6788,8 +6606,11 @@ export default function App() {
         const st = prev.topicStats[task.topicId] || { solved: 0, errors: 0 };
         const curDay = prev.dailyLog[tk] || { solved: 0, errors: 0 };
         const topicTitle = TOPICS.find((t) => t.id === task.topicId)?.title || '';
+        const nextStreak = (prev.streak || 0) + 1;
         return {
           ...prev,
+          streak: nextStreak,
+          bestStreak: Math.max(prev.bestStreak || 0, nextStreak),
           topicStats: {
             ...prev.topicStats,
             [task.topicId]: { ...st, solved: st.solved + 1 }
@@ -6823,6 +6644,7 @@ export default function App() {
         const topicTitle = TOPICS.find((t) => t.id === task.topicId)?.title || '';
         return {
           ...prev,
+          streak: 0,
           topicStats: {
             ...prev.topicStats,
             [task.topicId]: { ...st, errors: st.errors + 1 }
@@ -6934,6 +6756,23 @@ export default function App() {
             >
               <BarChart3 className="w-3.5 h-3.5" /> Статистика
             </button>
+            <div
+              title={`Серия верных ответов подряд: ${progress.streak || 0} (рекорд: ${progress.bestStreak || 0})`}
+              className={`px-2.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1 border transition ${
+                (progress.streak || 0) > 0
+                  ? 'bg-orange-50 text-orange-600 border-orange-200 shadow-sm'
+                  : 'bg-white text-slate-400 border-slate-200'
+              }`}
+            >
+              <Flame
+                className={`w-3.5 h-3.5 ${
+                  (progress.streak || 0) > 0
+                    ? 'text-orange-500 fill-orange-400'
+                    : 'text-slate-300'
+                }`}
+              />
+              <span>{progress.streak || 0}</span>
+            </div>
             <button
               onClick={toggleSound}
               className="p-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition"
@@ -7185,7 +7024,7 @@ export default function App() {
                           : (task.isWordProblem ? 'Текстовая задача' : 'Числовой пример')}
                       </span>
                     </div>
-                    <div className="flex gap-1.5">
+                    <div className="flex flex-wrap gap-1.5">
                       {task.visual && (
                         <button
                           onClick={() => { sfx.click(); updateCurrentSlot({ showVisual: !showVisual }); }}
@@ -7205,14 +7044,38 @@ export default function App() {
                         <Edit3 className="w-3.5 h-3.5" /> Черновик
                       </button>
                       <button
-                        onClick={() => { sfx.click(); setCalcOpen((v) => !v); }}
-                        className={`px-2.5 py-1 rounded-lg border text-xs font-bold flex items-center gap-1 ${
-                          calcOpen
-                            ? 'bg-sky-600 text-white border-sky-600'
-                            : 'bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-100'
+                        onClick={() => {
+                          sfx.click();
+                          updateCurrentSlot((prev) => ({
+                            ...prev,
+                            hintLevel: Math.min(task.hints.length, prev.hintLevel + 1)
+                          }));
+                        }}
+                        disabled={hintLevel >= task.hints.length}
+                        className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 disabled:opacity-50 text-amber-800 border border-amber-200 text-xs font-bold flex items-center gap-1"
+                      >
+                        <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
+                        {hintLevel === 0 ? 'Подсказка' : hintLevel < task.hints.length ? `Шаг ${hintLevel + 1}` : 'Все подсказки'}
+                      </button>
+                      <button
+                        onClick={() => {
+                          sfx.click();
+                          setShowMemo((v) => !v);
+                        }}
+                        className={`px-2.5 py-1 rounded-lg border text-xs font-bold flex items-center gap-1 transition ${
+                          showMemo
+                            ? 'bg-teal-600 text-white border-teal-600 shadow-sm'
+                            : 'bg-teal-50 hover:bg-teal-100 text-teal-800 border-teal-200'
                         }`}
                       >
-                        <Calculator className="w-3.5 h-3.5" /> Калькулятор
+                        <BookOpen className={`w-3.5 h-3.5 ${showMemo ? 'text-white' : 'text-teal-600'}`} />
+                        {showMemo ? 'Скрыть памятку' : 'Памятка к теме'}
+                      </button>
+                      <button
+                        onClick={nextTask}
+                        className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold flex items-center gap-1"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5" /> Другое задание
                       </button>
                     </div>
                   </div>
@@ -7317,47 +7180,6 @@ export default function App() {
                       </div>
                     </div>
                   )}
-
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
-                    <div className="flex flex-wrap gap-2">
-                      <button
-                        onClick={() => {
-                          sfx.click();
-                          updateCurrentSlot((prev) => ({
-                            ...prev,
-                            hintLevel: Math.min(task.hints.length, prev.hintLevel + 1)
-                          }));
-                        }}
-                        disabled={hintLevel >= task.hints.length}
-                        className="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 disabled:opacity-50 text-amber-800 border border-amber-200 text-xs font-bold flex items-center gap-1.5"
-                      >
-                        <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
-                        {hintLevel === 0 ? 'Подсказка (Шаг 1)' : hintLevel < task.hints.length ? `Шаг ${hintLevel + 1}` : 'Все подсказки открыты'}
-                      </button>
-
-                      <button
-                        onClick={() => {
-                          sfx.click();
-                          setShowMemo((v) => !v);
-                        }}
-                        className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition ${
-                          showMemo
-                            ? 'bg-teal-600 text-white border-teal-600 shadow-sm'
-                            : 'bg-teal-50 hover:bg-teal-100 text-teal-800 border-teal-200'
-                        }`}
-                      >
-                        <BookOpen className={`w-3.5 h-3.5 ${showMemo ? 'text-white' : 'text-teal-600'}`} />
-                        {showMemo ? 'Скрыть памятку' : 'Памятка к теме'}
-                      </button>
-                    </div>
-
-                    <button
-                      onClick={nextTask}
-                      className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1"
-                    >
-                      <RefreshCw className="w-3.5 h-3.5" /> Другое задание
-                    </button>
-                  </div>
 
                   {showMemo && (
                     <div className="mt-4 bg-teal-50/90 rounded-2xl p-4 border border-teal-200 space-y-1.5">
@@ -7625,7 +7447,6 @@ export default function App() {
       </main>
 
       <ScratchpadDrawer isOpen={scratchOpen} onClose={() => updateCurrentSlot({ scratchOpen: false })} />
-      <CalculatorDrawer isOpen={calcOpen} onClose={() => setCalcOpen(false)} />
     </div>
   );
 }
