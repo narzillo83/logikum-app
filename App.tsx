@@ -4055,7 +4055,7 @@ export default function App() {
       const newTopicSolved = prevSolved + 1;
       const earnedNewStar = newTopicSolved % 10 === 0 && newTopicSolved <= 50;
       const predictedStreak = (progress.streak || 0) + 1;
-      const earnedRobux = predictedStreak > 0 && predictedStreak % 10 === 0;
+      const earnedRobux = predictedStreak >= 10;
 
       if (earnedRobux) {
         sfx.levelUp();
@@ -4073,10 +4073,11 @@ export default function App() {
         const curDay = prev.dailyLog[tk] || { solved: 0, errors: 0 };
         const topicTitle = TOPICS.find((t) => t.id === task.topicId)?.title || '';
         const nextStreak = (prev.streak || 0) + 1;
-        const gainedRobux = nextStreak > 0 && nextStreak % 10 === 0 ? 1 : 0;
+        const gainedRobux = nextStreak >= 10 ? 1 : 0;
+        const resetStreak = gainedRobux ? 0 : nextStreak;
         return {
           ...prev,
-          streak: nextStreak,
+          streak: resetStreak,
           bestStreak: Math.max(prev.bestStreak || 0, nextStreak),
           robux: (prev.robux || 0) + gainedRobux,
           topicStats: {
@@ -4227,7 +4228,7 @@ export default function App() {
               +1 ROBUX!
             </div>
             <div className="text-[11px] font-bold text-slate-200 leading-tight">
-              Серия {robuxToast.streak} подряд • Баланс: {robuxToast.total}
+              10/10 огоньков! Счётчик обнулён • Баланс: {robuxToast.total}
             </div>
           </div>
         </div>
@@ -4719,11 +4720,11 @@ export default function App() {
                   <div className="mb-4 p-2.5 rounded-lg bg-[#191B1D] border-2 border-[#0E1012] flex items-center justify-between gap-2.5">
                     <div className="flex items-center gap-1.5 text-[11px] font-black uppercase text-white shrink-0">
                       <Flame className="w-3.5 h-3.5 text-orange-400 fill-orange-400" />
-                      <span>{streakVal > 0 && robuxCycle === 0 ? '10/10' : `${robuxCycle}/10`}</span>
+                      <span>{robuxCycle}/10</span>
                     </div>
                     <div className="flex-1 grid grid-cols-10 gap-1">
                       {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((idx) => {
-                        const filled = streakVal > 0 && (robuxCycle === 0 || idx <= robuxCycle);
+                        const filled = idx <= robuxCycle;
                         return (
                           <div
                             key={idx}
