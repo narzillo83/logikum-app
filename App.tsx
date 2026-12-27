@@ -105,7 +105,7 @@ function ConfettiOverlay({ triggerKey }) {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
 
-    const colors = ['#8B5CF6', '#10B981', '#F59E0B', '#EC4899', '#3B82F6', '#F97316'];
+    const colors = ['#00B06F', '#00A2FF', '#E2231A', '#FFC42E', '#232527', '#FFFFFF'];
     const particles = Array.from({ length: 85 }, () => ({
       x: canvas.width * (0.25 + Math.random() * 0.5),
       y: canvas.height * 0.45,
@@ -137,7 +137,10 @@ function ConfettiOverlay({ triggerKey }) {
         ctx.rotate((p.rot * Math.PI) / 180);
         ctx.globalAlpha = Math.max(0, p.life);
         ctx.fillStyle = p.color;
-        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+        ctx.strokeStyle = '#191B1D';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(-p.size / 2, -p.size / 2, p.size, p.size);
         ctx.restore();
       });
       if (alive) animId = requestAnimationFrame(render);
@@ -151,6 +154,26 @@ function ConfettiOverlay({ triggerKey }) {
       ref={canvasRef}
       className="pointer-events-none fixed inset-0 z-50"
     />
+  );
+}
+
+// Иконка Robux в стиле Roblox (золотой шестиугольник)
+function RobuxIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <polygon
+        points="12,1.5 21.2,6.8 21.2,17.2 12,22.5 2.8,17.2 2.8,6.8"
+        fill="#FFC42E"
+        stroke="#191B1D"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <polygon
+        points="12,4.8 18.2,8.4 18.2,15.6 12,19.2 5.8,15.6 5.8,8.4"
+        fill="#F5A623"
+      />
+      <rect x="8.7" y="8.7" width="6.6" height="6.6" rx="1" fill="#191B1D" />
+    </svg>
   );
 }
 
@@ -5046,7 +5069,7 @@ function ScratchpadDrawer({ isOpen, onClose }) {
   if (!isOpen) return null;
 
   return (
-    <div className="mt-4 rounded-2xl border-2 border-indigo-200 bg-[#FAF9F5] p-3.5 sm:p-4 shadow-inner">
+    <div className="mt-4 rounded-xl border-2 border-[#232527] bg-[#FAF9F5] p-3.5 sm:p-4 shadow-[0_3px_0_#232527]">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
         <div className="flex items-center gap-2 text-indigo-900 font-bold text-sm">
           <Edit3 className="w-4 h-4 text-indigo-600" />
@@ -6043,6 +6066,7 @@ function mergeProgressData(localProg: any, cloudProg: any) {
     history: history.slice(0, 15),
     streak: Math.max(Number(a.streak) || 0, Number(b.streak) || 0),
     bestStreak: Math.max(Number(a.bestStreak) || 0, Number(b.bestStreak) || 0),
+    robux: Math.max(Number(a.robux) || 0, Number(b.robux) || 0),
   };
 }
 
@@ -6051,7 +6075,8 @@ function hasAnyProgress(prog: any): boolean {
   return (
     Object.keys(prog.topicStats || {}).length > 0 ||
     Object.keys(prog.dailyLog || {}).length > 0 ||
-    (Array.isArray(prog.history) && prog.history.length > 0)
+    (Array.isArray(prog.history) && prog.history.length > 0) ||
+    (Number(prog.robux) || 0) > 0
   );
 }
 
@@ -6063,7 +6088,8 @@ const DEFAULT_PROGRESS = {
   dailyLog: {},   // { [YYYY-MM-DD]: { solved: number, errors: number, activeSeconds: number } }
   history: [],
   streak: 0,      // Серия правильных ответов подряд (огонёк)
-  bestStreak: 0   // Лучшая серия за всё время
+  bestStreak: 0,  // Лучшая серия за всё время
+  robux: 0        // Баланс Robux (1 Robux за каждые 10 верных ответов подряд)
 };
 
 const DEFAULT_RESET_SETTINGS = {
@@ -6130,9 +6156,11 @@ export default function App() {
       if (old) {
         const parsed = JSON.parse(old);
         return {
+          ...DEFAULT_PROGRESS,
           topicStats: parsed.topicStats || {},
           dailyLog: parsed.dailyLog || {},
           history: parsed.history || [],
+          robux: Number(parsed.robux) || 0,
         };
       }
       return DEFAULT_PROGRESS;
@@ -6176,7 +6204,14 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [soundOn, setSoundOn] = useState(true);
   const [confettiKey, setConfettiKey] = useState(0);
+  const [robuxToast, setRobuxToast] = useState<{ key: number; total: number; streak: number } | null>(null);
   const [showMemo, setShowMemo] = useState(false);
+
+  useEffect(() => {
+    if (!robuxToast) return;
+    const t = setTimeout(() => setRobuxToast(null), 3800);
+    return () => clearTimeout(t);
+  }, [robuxToast]);
 
   // Настройки автоматического сброса статистики ('never' | 'daily' | 'time')
   const [resetSettings, setResetSettings] = useState(() => {
@@ -6594,12 +6629,21 @@ export default function App() {
     const tk = getTodayKey();
 
     if (isCorrect) {
-      sfx.success();
       const prevSolved = progress.topicStats[task.topicId]?.solved || 0;
       const newTopicSolved = prevSolved + 1;
       const earnedNewStar = newTopicSolved % 10 === 0 && newTopicSolved <= 50;
-      if (earnedNewStar) {
+      const predictedStreak = (progress.streak || 0) + 1;
+      const earnedRobux = predictedStreak > 0 && predictedStreak % 10 === 0;
+
+      if (earnedRobux) {
+        sfx.levelUp();
         setConfettiKey((k) => k + 1);
+        setRobuxToast({ key: Date.now(), total: (progress.robux || 0) + 1, streak: predictedStreak });
+      } else {
+        sfx.success();
+        if (earnedNewStar) {
+          setConfettiKey((k) => k + 1);
+        }
       }
 
       setProgress((prev) => {
@@ -6607,10 +6651,12 @@ export default function App() {
         const curDay = prev.dailyLog[tk] || { solved: 0, errors: 0 };
         const topicTitle = TOPICS.find((t) => t.id === task.topicId)?.title || '';
         const nextStreak = (prev.streak || 0) + 1;
+        const gainedRobux = nextStreak > 0 && nextStreak % 10 === 0 ? 1 : 0;
         return {
           ...prev,
           streak: nextStreak,
           bestStreak: Math.max(prev.bestStreak || 0, nextStreak),
+          robux: (prev.robux || 0) + gainedRobux,
           topicStats: {
             ...prev.topicStats,
             [task.topicId]: { ...st, solved: st.solved + 1 }
@@ -6626,13 +6672,17 @@ export default function App() {
         };
       });
 
+      const feedbackMsg = earnedRobux
+        ? `🎉 +1 ROBUX! Серия ${predictedStreak} подряд!${earnedNewStar ? ` + Новая звезда (${newTopicSolved / 10} из 5)!` : ''}`
+        : earnedNewStar
+          ? `Верно! Новая звезда в этой главе (${newTopicSolved / 10} из 5)!`
+          : `Верно! До Robux осталось: ${10 - (predictedStreak % 10)}`;
+
       updateCurrentSlot({
         userAnswer: directOption !== null ? String(directOption) : userAnswer,
         feedback: {
           ok: true,
-          msg: earnedNewStar
-            ? `Верно! Новая звезда в этой главе (${newTopicSolved / 10} из 5)!`
-            : 'Верно! Отличная работа!'
+          msg: feedbackMsg
         }
       });
     } else {
@@ -6701,26 +6751,83 @@ export default function App() {
 
   const lastSessionSlot = lastSession ? activeTasks[makeTaskKey(lastSession.topicId, lastSession.mode)] : null;
 
+  const streakVal = progress.streak || 0;
+  const robuxVal = progress.robux || 0;
+  const robuxCycle = streakVal % 10;
+  const robuxRemaining = 10 - robuxCycle;
+
   return (
-    <div className="min-h-screen bg-[#FDFBF7] text-slate-800 font-sans selection:bg-purple-200">
+    <div className="min-h-screen rbx-baseplate text-[#191B1D] font-sans selection:bg-[#FFC42E]/50">
+      <style>{`
+        .rbx-baseplate {
+          background-color: #E8ECF2;
+          background-image:
+            radial-gradient(circle at 50% 50%, rgba(255,255,255,0.65) 0 4px, rgba(148,163,184,0.16) 5px, transparent 6px),
+            linear-gradient(to right, rgba(35,37,39,0.04) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(35,37,39,0.04) 1px, transparent 1px);
+          background-size: 32px 32px;
+        }
+        .rbx-card {
+          border: 2px solid #232527;
+          box-shadow: 0 4px 0 #232527;
+        }
+        .rbx-card-sm {
+          border: 2px solid #232527;
+          box-shadow: 0 3px 0 #232527;
+        }
+        .rbx-btn:active {
+          transform: translateY(2px);
+          box-shadow: none !important;
+        }
+        @keyframes rbx-pop {
+          0% { transform: translate(-50%, -18px) scale(0.85); opacity: 0; }
+          15% { transform: translate(-50%, 0) scale(1.06); opacity: 1; }
+          28% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+          85% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+          100% { transform: translate(-50%, -12px) scale(0.95); opacity: 0; }
+        }
+        .rbx-toast {
+          animation: rbx-pop 3.8s ease forwards;
+        }
+      `}</style>
       <ConfettiOverlay triggerKey={confettiKey} />
 
-      {/* ВЕРХНЯЯ ПАНЕЛЬ */}
-      <header className="sticky top-0 z-30 bg-[#FDFBF7]/95 backdrop-blur border-b border-amber-200/70">
+      {/* Праздничный тост при получении +1 Robux */}
+      {robuxToast && (
+        <div
+          key={robuxToast.key}
+          className="rbx-toast fixed top-16 left-1/2 z-50 pointer-events-none px-4 py-2.5 rounded-xl bg-[#191B1D] text-white border-2 border-[#FFC42E] shadow-[0_5px_0_#0E1012] flex items-center gap-2.5 whitespace-nowrap"
+        >
+          <RobuxIcon className="w-7 h-7" />
+          <div>
+            <div className="font-black text-sm tracking-wide text-[#FFC42E] uppercase leading-tight">
+              +1 ROBUX!
+            </div>
+            <div className="text-[11px] font-bold text-slate-200 leading-tight">
+              Серия {robuxToast.streak} подряд • Баланс: {robuxToast.total}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ВЕРХНЯЯ ПАНЕЛЬ В СТИЛЕ ROBLOX */}
+      <header className="sticky top-0 z-30 bg-[#191B1D] text-white border-b-4 border-[#0E1012] shadow-md">
         <div className="max-w-5xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
           <button
             onClick={() => { sfx.click(); setView('map'); }}
-            className="flex items-center gap-2 text-left group"
+            className="flex items-center gap-2.5 text-left group"
           >
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-600 via-indigo-600 to-sky-500 text-white flex items-center justify-center shadow-sm">
-              <GraduationCap className="w-5 h-5" />
+            <div className="w-9 h-9 rounded-lg bg-[#E2231A] border-2 border-white/90 flex items-center justify-center shadow-[0_3px_0_#8F130D] group-hover:scale-105 transition">
+              <div className="w-4 h-4 bg-white rounded-[3px] rotate-12 flex items-center justify-center">
+                <div className="w-1.5 h-1.5 bg-[#E2231A] rounded-[1px]" />
+              </div>
             </div>
             <div>
-              <div className="font-extrabold text-sm sm:text-base text-slate-900 leading-tight">
+              <div className="font-black text-sm sm:text-base tracking-wide uppercase text-white leading-tight">
                 Логикум
               </div>
-              <div className="text-[11px] font-semibold text-purple-700 leading-tight">
-                Тренажёр и правила
+              <div className="text-[10px] font-extrabold tracking-widest uppercase text-[#FFC42E] leading-tight">
+                Roblox Edition
               </div>
             </div>
           </button>
@@ -6728,54 +6835,59 @@ export default function App() {
           <div className="flex items-center gap-1.5 flex-wrap">
             <button
               onClick={() => { sfx.click(); setView('map'); }}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
+              className={`rbx-btn px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wide flex items-center gap-1.5 border-2 transition ${
                 view === 'map'
-                  ? 'bg-purple-600 text-white shadow-sm'
-                  : 'bg-white text-slate-700 border border-slate-200 hover:bg-purple-50'
+                  ? 'bg-[#00A2FF] text-white border-[#0E1012] shadow-[0_3px_0_#0067A3]'
+                  : 'bg-[#2B2E31] text-slate-100 border-[#3E4246] hover:bg-[#3A3E42] shadow-[0_3px_0_#0E1012]'
               }`}
             >
               <BookOpen className="w-3.5 h-3.5" /> Темы
             </button>
             <button
               onClick={() => { sfx.click(); setView('tips'); }}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
+              className={`rbx-btn px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wide flex items-center gap-1.5 border-2 transition ${
                 view === 'tips'
-                  ? 'bg-amber-500 text-white shadow-sm'
-                  : 'bg-white text-slate-700 border border-slate-200 hover:bg-amber-50'
+                  ? 'bg-[#FFC42E] text-[#191B1D] border-[#0E1012] shadow-[0_3px_0_#B38200]'
+                  : 'bg-[#2B2E31] text-slate-100 border-[#3E4246] hover:bg-[#3A3E42] shadow-[0_3px_0_#0E1012]'
               }`}
             >
-              <Lightbulb className="w-3.5 h-3.5" /> Полезные советы
+              <Lightbulb className="w-3.5 h-3.5" /> Советы
             </button>
             <button
               onClick={() => { sfx.click(); setView('parents'); }}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
+              className={`rbx-btn px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wide flex items-center gap-1.5 border-2 transition ${
                 view === 'parents'
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'bg-white text-slate-700 border border-slate-200 hover:bg-emerald-50'
+                  ? 'bg-[#00B06F] text-white border-[#0E1012] shadow-[0_3px_0_#007A4D]'
+                  : 'bg-[#2B2E31] text-slate-100 border-[#3E4246] hover:bg-[#3A3E42] shadow-[0_3px_0_#0E1012]'
               }`}
             >
               <BarChart3 className="w-3.5 h-3.5" /> Статистика
             </button>
             <div
-              title={`Серия верных ответов подряд: ${progress.streak || 0} (рекорд: ${progress.bestStreak || 0})`}
-              className={`px-2.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1 border transition ${
-                (progress.streak || 0) > 0
-                  ? 'bg-orange-50 text-orange-600 border-orange-200 shadow-sm'
-                  : 'bg-white text-slate-400 border-slate-200'
+              title={`Серия верных ответов подряд: ${streakVal} (рекорд: ${progress.bestStreak || 0}). До следующего Robux: ${robuxRemaining}`}
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-black flex items-center gap-1 border-2 transition ${
+                streakVal > 0
+                  ? 'bg-orange-500 text-white border-[#0E1012] shadow-[0_3px_0_#9A3412]'
+                  : 'bg-[#2B2E31] text-slate-400 border-[#3E4246]'
               }`}
             >
               <Flame
                 className={`w-3.5 h-3.5 ${
-                  (progress.streak || 0) > 0
-                    ? 'text-orange-500 fill-orange-400'
-                    : 'text-slate-300'
+                  streakVal > 0 ? 'text-yellow-200 fill-yellow-200' : 'text-slate-400'
                 }`}
               />
-              <span>{progress.streak || 0}</span>
+              <span>{streakVal}</span>
+            </div>
+            <div
+              title={`Robux: ${robuxVal} (1 Robux за каждые 10 правильных ответов подряд • осталось ${robuxRemaining})`}
+              className="px-2.5 py-1.5 rounded-lg text-xs font-black flex items-center gap-1.5 bg-[#2B2E31] text-[#FFC42E] border-2 border-[#FFC42E] shadow-[0_3px_0_#0E1012]"
+            >
+              <RobuxIcon className="w-4 h-4 shrink-0" />
+              <span>{robuxVal}</span>
             </div>
             <button
               onClick={toggleSound}
-              className="p-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition"
+              className="rbx-btn p-1.5 rounded-lg bg-[#2B2E31] border-2 border-[#3E4246] text-slate-200 hover:bg-[#3A3E42] shadow-[0_3px_0_#0E1012] transition"
               aria-label="Переключить звук"
             >
               {soundOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
@@ -6792,7 +6904,7 @@ export default function App() {
           <div className="space-y-4">
             {/* Выбор класса (с иконками, без цифр и без «Все») + поиск */}
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="inline-flex bg-white p-1 rounded-xl border border-slate-200 shadow-sm gap-1">
+              <div className="inline-flex bg-white p-1 rounded-xl rbx-card-sm gap-1">
                 {[
                   { id: 4, label: '4 класс', Icon: Layers },
                   { id: 5, label: '5 класс', Icon: GraduationCap }
@@ -6800,10 +6912,10 @@ export default function App() {
                   <button
                     key={id}
                     onClick={() => { sfx.click(); setGradeFilter(id); }}
-                    className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5 ${
+                    className={`rbx-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-black uppercase tracking-wide transition flex items-center gap-1.5 ${
                       gradeFilter === id
-                        ? 'bg-slate-900 text-white shadow-sm'
-                        : 'text-slate-600 hover:bg-slate-100'
+                        ? 'bg-[#E2231A] text-white border-2 border-[#191B1D] shadow-[0_2px_0_#191B1D]'
+                        : 'text-slate-700 hover:bg-slate-100 border-2 border-transparent'
                     }`}
                   >
                     <Icon className="w-4 h-4" />
@@ -6813,13 +6925,13 @@ export default function App() {
               </div>
 
               <div className="relative flex-1 min-w-[180px] max-w-xs">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Найти тему..."
-                  className="w-full pl-8 pr-3 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-purple-400"
+                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-white rbx-card-sm text-xs sm:text-sm font-bold text-[#191B1D] focus:outline-none focus:border-[#00A2FF]"
                 />
               </div>
             </div>
@@ -6838,9 +6950,9 @@ export default function App() {
                   <button
                     key={topic.id}
                     onClick={() => openTopic(topic.id)}
-                    className="group text-left bg-white rounded-2xl p-3.5 border border-slate-200/90 hover:border-purple-400 hover:shadow-md shadow-sm transition flex items-center gap-3.5"
+                    className="rbx-btn rbx-card group text-left bg-white rounded-xl p-3.5 hover:-translate-y-0.5 hover:border-[#00A2FF] transition flex items-center gap-3.5"
                   >
-                    <div className={`w-12 h-12 rounded-2xl ${vis.bg} ${vis.fg} flex items-center justify-center shrink-0 group-hover:scale-105 transition`}>
+                    <div className={`w-12 h-12 rounded-xl ${vis.bg} ${vis.fg} border-2 border-[#232527] shadow-[0_2px_0_#232527] flex items-center justify-center shrink-0 group-hover:scale-105 transition`}>
                       <Icon className="w-6 h-6" />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -6882,11 +6994,11 @@ export default function App() {
         {view === 'lesson' && (
           <div className="space-y-4">
             {/* Шапка темы со звёздами главы (1 за 10 правильных, до 5) и счётом верные/всего */}
-            <div className="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <div className="bg-white p-3 sm:p-4 rounded-xl rbx-card space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <button
                   onClick={() => { sfx.click(); setView('map'); }}
-                  className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1"
+                  className="rbx-btn px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#191B1D] border-2 border-[#232527] shadow-[0_2px_0_#232527] text-xs font-black uppercase flex items-center gap-1"
                 >
                   <ChevronLeft className="w-4 h-4" /> Темы
                 </button>
@@ -6894,7 +7006,7 @@ export default function App() {
                 <select
                   value={activeTopicId}
                   onChange={(e) => openTopic(e.target.value)}
-                  className="flex-1 min-w-[180px] max-w-sm px-3 py-1.5 rounded-xl bg-purple-50 border border-purple-200 text-xs sm:text-sm font-bold text-purple-950 focus:outline-none"
+                  className="flex-1 min-w-[180px] max-w-sm px-3 py-1.5 rounded-lg bg-slate-50 border-2 border-[#232527] text-xs sm:text-sm font-black text-[#191B1D] focus:outline-none focus:border-[#00A2FF]"
                 >
                   <optgroup label="4 класс">
                     {TOPICS.filter((t) => t.grade === 4).map((t) => (
@@ -6929,7 +7041,7 @@ export default function App() {
               </div>
 
               {/* 4 вкладки внутри урока */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 bg-slate-100 p-1 rounded-xl text-xs font-extrabold gap-1">
+              <div className="grid grid-cols-2 sm:grid-cols-4 bg-slate-200/80 p-1 rounded-lg border-2 border-[#232527] text-xs font-black uppercase gap-1">
                 <button
                   onClick={() => { sfx.click(); setLessonTab('lab'); }}
                   className={`py-1.5 px-2 rounded-lg transition ${
@@ -6974,7 +7086,7 @@ export default function App() {
             {/* РЕЖИМ 1: СНАЧАЛА ПРАВИЛА И ОБЪЯСНЕНИЯ, ЗАТЕМ ЛАБОРАТОРИЯ */}
             {lessonTab === 'lab' && (
               <div className="space-y-4">
-                <div className="bg-white rounded-2xl p-5 border border-amber-200/80 shadow-sm">
+                <div className="bg-white rounded-xl p-5 rbx-card">
                   <div className="flex items-center gap-2 text-amber-800 font-extrabold text-sm mb-2">
                     <Lightbulb className="w-4 h-4 text-amber-500" />
                     Главное правило темы «{activeTopic.title}»
@@ -7011,7 +7123,7 @@ export default function App() {
             {/* РЕЖИМ 2: ТРЕНАЖЁР (БЕЗ СЧЁТЧИКА И БЕЗ ВЫБОРА ЦЕЛИ) */}
             {lessonTab === 'practice' && task && (
               <div className="max-w-3xl mx-auto">
-                <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+                <div className="bg-white rounded-xl p-5 sm:p-6 rbx-card">
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${
@@ -7097,7 +7209,34 @@ export default function App() {
                     </div>
                   )}
 
-                  <div className="text-base sm:text-lg font-bold text-slate-900 leading-relaxed mb-4">
+                  {/* Полоска серии 0 → 10 до следующего Robux */}
+                  <div className="mb-4 p-2.5 rounded-lg bg-[#191B1D] border-2 border-[#0E1012] flex items-center justify-between gap-2.5">
+                    <div className="flex items-center gap-1.5 text-[11px] font-black uppercase text-white shrink-0">
+                      <Flame className="w-3.5 h-3.5 text-orange-400 fill-orange-400" />
+                      <span>{streakVal > 0 && robuxCycle === 0 ? '10/10' : `${robuxCycle}/10`}</span>
+                    </div>
+                    <div className="flex-1 grid grid-cols-10 gap-1">
+                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((idx) => {
+                        const filled = streakVal > 0 && (robuxCycle === 0 || idx <= robuxCycle);
+                        return (
+                          <div
+                            key={idx}
+                            className={`h-2.5 rounded-[3px] border transition ${
+                              filled
+                                ? 'bg-[#FFC42E] border-[#FFE082] shadow-[0_0_6px_rgba(255,196,46,0.6)]'
+                                : 'bg-[#2E3236] border-[#43484E]'
+                            }`}
+                          />
+                        );
+                      })}
+                    </div>
+                    <div className="flex items-center gap-1 text-[11px] font-black text-[#FFC42E] shrink-0">
+                      <RobuxIcon className="w-4 h-4" />
+                      <span>+1</span>
+                    </div>
+                  </div>
+
+                  <div className="text-base sm:text-lg font-extrabold text-[#191B1D] leading-relaxed mb-4">
                     {task.prompt}
                   </div>
 
@@ -7110,7 +7249,7 @@ export default function App() {
                           <button
                             key={opt}
                             onClick={() => handleCheckAnswer(opt)}
-                            className="py-3 px-4 rounded-2xl border-2 border-slate-200 hover:border-purple-500 bg-slate-50 hover:bg-purple-50 font-extrabold text-base text-slate-800 transition"
+                            className="rbx-btn py-3 px-4 rounded-lg border-2 border-[#232527] shadow-[0_3px_0_#232527] hover:border-[#00A2FF] bg-slate-50 hover:bg-sky-50 font-black text-base text-[#191B1D] transition"
                           >
                             {opt}
                           </button>
@@ -7119,7 +7258,7 @@ export default function App() {
                       {feedback?.ok && (
                         <button
                           onClick={nextTask}
-                          className="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm flex items-center justify-center gap-2 transition"
+                          className="rbx-btn w-full py-3 rounded-lg bg-[#00B06F] hover:bg-[#009A60] border-2 border-[#191B1D] shadow-[0_4px_0_#006B43] text-white font-black uppercase text-sm flex items-center justify-center gap-2 transition"
                         >
                           Дальше <ArrowRight className="w-4 h-4" />
                         </button>
@@ -7140,7 +7279,7 @@ export default function App() {
                           value={userAnswer}
                           onChange={(e) => updateCurrentSlot({ userAnswer: e.target.value })}
                           placeholder="Введи ответ..."
-                          className="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-purple-500 focus:outline-none text-lg font-extrabold text-slate-900"
+                          className="w-full px-4 py-3 rounded-lg border-2 border-[#232527] focus:border-[#00A2FF] focus:outline-none text-lg font-black text-[#191B1D] bg-slate-50"
                         />
                         {task.unit && (
                           <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
@@ -7150,7 +7289,7 @@ export default function App() {
                       </div>
                       <button
                         type="submit"
-                        className="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base shadow-sm transition flex items-center justify-center gap-2"
+                        className="rbx-btn px-6 py-3 rounded-lg bg-[#00B06F] hover:bg-[#009A60] border-2 border-[#191B1D] shadow-[0_4px_0_#006B43] text-white font-black uppercase text-sm sm:text-base transition flex items-center justify-center gap-2"
                       >
                         {feedback?.ok ? (
                           <>Дальше <ArrowRight className="w-4 h-4" /></>
@@ -7241,13 +7380,49 @@ export default function App() {
         ================================================================ */}
         {view === 'parents' && (
           <div className="space-y-5">
+            {/* Баланс Robux и серия в стиле Roblox */}
+            <div className="rounded-xl p-4 sm:p-5 bg-[#191B1D] text-white border-2 border-[#0E1012] shadow-[0_4px_0_#0E1012] flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5">
+                <div className="w-12 h-12 rounded-xl bg-[#2B2E31] border-2 border-[#FFC42E] flex items-center justify-center">
+                  <RobuxIcon className="w-8 h-8" />
+                </div>
+                <div>
+                  <div className="text-[11px] font-black uppercase tracking-wider text-[#FFC42E]">
+                    Баланс Robux
+                  </div>
+                  <div className="text-2xl sm:text-3xl font-black leading-tight">
+                    {robuxVal} <span className="text-sm text-slate-300 font-extrabold">RBX</span>
+                  </div>
+                  <div className="text-[11px] text-slate-300 font-bold">
+                    1 Robux за каждые 10 правильных ответов подряд
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="px-3 py-2 rounded-lg bg-[#2B2E31] border-2 border-[#3E4246] text-center">
+                  <div className="text-[10px] font-black uppercase text-slate-400">Серия</div>
+                  <div className="text-lg font-black text-orange-400 flex items-center justify-center gap-1">
+                    <Flame className="w-4 h-4 fill-orange-400" /> {streakVal}
+                  </div>
+                </div>
+                <div className="px-3 py-2 rounded-lg bg-[#2B2E31] border-2 border-[#3E4246] text-center">
+                  <div className="text-[10px] font-black uppercase text-slate-400">Рекорд</div>
+                  <div className="text-lg font-black text-[#00A2FF]">{progress.bestStreak || 0}</div>
+                </div>
+                <div className="px-3 py-2 rounded-lg bg-[#2B2E31] border-2 border-[#3E4246] text-center">
+                  <div className="text-[10px] font-black uppercase text-slate-400">До +1 RBX</div>
+                  <div className="text-lg font-black text-[#FFC42E]">{robuxRemaining}</div>
+                </div>
+              </div>
+            </div>
+
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="bg-white p-4 rounded-2xl border border-slate-200">
+              <div className="bg-white p-4 rounded-xl rbx-card-sm">
                 <div className="text-xs text-slate-500 font-semibold">Сегодня решено</div>
                 <div className="text-xl sm:text-2xl font-extrabold text-purple-700 mt-1">{todayStats.solved || 0}</div>
                 <div className="text-[11px] text-slate-400 mt-0.5">Ошибок сегодня: {todayStats.errors || 0}</div>
               </div>
-              <div className="bg-white p-4 rounded-2xl border border-slate-200">
+              <div className="bg-white p-4 rounded-xl rbx-card-sm">
                 <div className="text-xs text-slate-500 font-semibold flex items-center gap-1">
                   <Clock className="w-3.5 h-3.5 text-sky-500" /> Активное время
                 </div>
@@ -7256,12 +7431,12 @@ export default function App() {
                 </div>
                 <div className="text-[11px] text-slate-400 mt-0.5">За сегодня (без пауз)</div>
               </div>
-              <div className="bg-white p-4 rounded-2xl border border-slate-200">
+              <div className="bg-white p-4 rounded-xl rbx-card-sm">
                 <div className="text-xs text-slate-500 font-semibold">Точность</div>
                 <div className="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-1">{totalAccuracy}%</div>
                 <div className="text-[11px] text-slate-400 mt-0.5">Верно: {totalSolvedAll} / {totalAttemptsAll}</div>
               </div>
-              <div className="bg-white p-4 rounded-2xl border border-slate-200">
+              <div className="bg-white p-4 rounded-xl rbx-card-sm">
                 <div className="text-xs text-slate-500 font-semibold">Открыто глав</div>
                 <div className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">{startedTopicsCount}</div>
                 <div className="text-[11px] text-slate-400 mt-0.5">Всего ошибок: {totalErrorsAll}</div>
