@@ -677,7 +677,7 @@ const TOPICS = [
 
   // --- 7 КЛАСС — АЛГЕБРА (Матем. 7 Ч.1, 2026 + Алгебра 7, 2022) ---
   {
-    id: 'g7_alg_divis', grade: 7, section: 'algebra', num: '7.1',
+    id: 'g7_alg_divis', grade: 7, section: 'math', num: 'М 7.1',
     title: 'Делители, НОД и НОК',
     shortDesc: 'Простые числа, разложение, НОД, НОК, квадратный и кубический корень',
     labType: 'divis_lab',
@@ -691,7 +691,7 @@ const TOPICS = [
     parentTip: 'Задачи про «снова встретятся одновременно» всегда решаются через НОК.'
   },
   {
-    id: 'g7_alg_real', grade: 7, section: 'algebra', num: '7.2',
+    id: 'g7_alg_real', grade: 7, section: 'math', num: 'М 7.2',
     title: 'Действительные числа',
     shortDesc: 'Отрицательные числа, числовая ось, модуль и все 4 действия',
     labType: 'number_line_lab',
@@ -705,7 +705,7 @@ const TOPICS = [
     parentTip: 'Используйте температуру воздуха или долг/баланс, чтобы легко понимать отрицательные числа.'
   },
   {
-    id: 'g7_alg_approx', grade: 7, section: 'algebra', num: '7.3',
+    id: 'g7_alg_approx', grade: 7, section: 'math', num: 'М 7.3',
     title: 'Приближения и прикидка',
     shortDesc: 'Округление до разряда, значащие цифры, оценка результата',
     labType: 'number_line_lab',
@@ -719,7 +719,7 @@ const TOPICS = [
     parentTip: 'Всегда учите ребёнка прикидывать порядок ответа до точных вычислений.'
   },
   {
-    id: 'g7_alg_expr', grade: 7, section: 'algebra', num: '7.4',
+    id: 'g7_alg_expr', grade: 7, section: 'algebra', num: 'А 7.1',
     title: 'Выражения и степень',
     shortDesc: 'Свойства степени с натуральным показателем, раскрытие скобок',
     labType: 'order_lab',
@@ -733,7 +733,7 @@ const TOPICS = [
     parentTip: 'Проверяйте, чтобы ученик не складывал показатели там, где стоит знак «+» вместо «·».'
   },
   {
-    id: 'g7_alg_poly', grade: 7, section: 'algebra', num: '7.5',
+    id: 'g7_alg_poly', grade: 7, section: 'algebra', num: 'А 7.2',
     title: 'Одночлены и многочлены',
     shortDesc: 'Стандартный вид, степень, действия над многочленами, множители',
     labType: 'order_lab',
@@ -747,7 +747,7 @@ const TOPICS = [
     parentTip: 'Аккуратно записывайте степени — потерянная двойка или минус меняют весь ответ.'
   },
   {
-    id: 'g7_alg_fsu', grade: 7, section: 'algebra', num: '7.6',
+    id: 'g7_alg_fsu', grade: 7, section: 'algebra', num: 'А 7.3',
     title: 'Формулы сокр. умножения',
     shortDesc: 'Квадрат суммы и разности, разность квадратов, куб суммы',
     labType: 'area_rect',
@@ -761,7 +761,7 @@ const TOPICS = [
     parentTip: 'Повесьте 5 формул ФСУ над рабочим столом — они понадобятся до самого 11 класса!'
   },
   {
-    id: 'g7_alg_frac', grade: 7, section: 'algebra', num: '7.7',
+    id: 'g7_alg_frac', grade: 7, section: 'algebra', num: 'А 7.4',
     title: 'Алгебраические дроби',
     shortDesc: 'Сокращение, область определения (ОДЗ), сложение и умножение',
     labType: 'fractions_lab',
@@ -775,7 +775,7 @@ const TOPICS = [
     parentTip: 'Всегда напоминайте: «сокращаем только множители!».'
   },
   {
-    id: 'g7_alg_eq', grade: 7, section: 'algebra', num: '7.8',
+    id: 'g7_alg_eq', grade: 7, section: 'algebra', num: 'А 7.5',
     title: 'Линейные уравнения',
     shortDesc: 'Перенос слагаемых, скобки, дроби, текстовые задачи',
     labType: 'balance_scale',
@@ -789,7 +789,7 @@ const TOPICS = [
     parentTip: 'В учебнике Алгебры 7 рассказывается о методе аль-Хорезми «аль-джабр» — это как раз перенос слагаемых!'
   },
   {
-    id: 'g7_alg_func', grade: 7, section: 'algebra', num: '7.9',
+    id: 'g7_alg_func', grade: 7, section: 'algebra', num: 'А 7.6',
     title: 'Линейная функция',
     shortDesc: 'Координатная плоскость, график y = kx + b, пересечения с осями',
     labType: 'linear_func_lab',
@@ -803,7 +803,7 @@ const TOPICS = [
     parentTip: 'Поиграйте с ползунками k и b в лаборатории ниже — так график становится интуитивно понятным.'
   },
   {
-    id: 'g7_alg_sys', grade: 7, section: 'algebra', num: '7.10',
+    id: 'g7_alg_sys', grade: 7, section: 'algebra', num: 'А 7.7',
     title: 'Системы и комбинаторика',
     shortDesc: 'Методы подстановки и сложения, перестановки и сочетания',
     labType: 'linear_func_lab',
@@ -819,7 +819,7 @@ const TOPICS = [
 
   // --- 7 КЛАСС — ГЕОМЕТРИЯ (Геометрия 7, 2022 + Матем. 7 Ч.1, 2026) ---
   {
-    id: 'g7_geo_intro', grade: 7, section: 'geometry', num: '7.1',
+    id: 'g7_geo_intro', grade: 7, section: 'geometry', num: 'Г 7.1',
     title: 'Отрезки и углы',
     shortDesc: 'Точка, прямая, луч, середина отрезка, смежные и вертикальные углы',
     labType: 'angles_lab',
@@ -833,7 +833,7 @@ const TOPICS = [
     parentTip: 'Приучите ребёнка делать аккуратный чертёж и отмечать равные отрезки/углы штрихами и дугами.'
   },
   {
-    id: 'g7_geo_par', grade: 7, section: 'geometry', num: '7.2',
+    id: 'g7_geo_par', grade: 7, section: 'geometry', num: 'Г 7.2',
     title: 'Параллельные прямые',
     shortDesc: 'Признаки параллельности, соответственные, накрест лежащие, односторонние углы',
     labType: 'parallel_angles_lab',
@@ -847,7 +847,7 @@ const TOPICS = [
     parentTip: 'Подвигайте угол секущей в лаборатории — сразу видно, как 8 углов разбиваются на две равные четвёрки.'
   },
   {
-    id: 'g7_geo_tri', grade: 7, section: 'geometry', num: '7.3',
+    id: 'g7_geo_tri', grade: 7, section: 'geometry', num: 'Г 7.3',
     title: 'Треугольники и равенство',
     shortDesc: 'Виды треугольников, медиана, высота, биссектриса, признаки СУС, УСУ, ССС',
     labType: 'tri_angles_lab',
@@ -861,7 +861,7 @@ const TOPICS = [
     parentTip: 'При доказательстве равенства всегда записывай три пары равных элементов и указывай название признака.'
   },
   {
-    id: 'g7_geo_rel', grade: 7, section: 'geometry', num: '7.4',
+    id: 'g7_geo_rel', grade: 7, section: 'geometry', num: 'Г 7.4',
     title: 'Соотношения в треугольнике',
     shortDesc: 'Сумма углов, внешний угол, прямоугольный треугольник, угол 30°',
     labType: 'tri_angles_lab',
@@ -875,7 +875,7 @@ const TOPICS = [
     parentTip: 'Теорема о катете против угла 30° — одна из самых частых на контрольных и экзаменах!'
   },
   {
-    id: 'g7_geo_poly', grade: 7, section: 'geometry', num: '7.5',
+    id: 'g7_geo_poly', grade: 7, section: 'geometry', num: 'Г 7.5',
     title: 'Многоугольники и построения',
     shortDesc: 'Четырёхугольники, сумма углов n-угольника, диагонали, построения',
     labType: 'quad_lab',
@@ -2382,157 +2382,149 @@ function generateTask(topicId, numericOnly = false) {
     // 5.13 • ЧЕТЫРЁХУГОЛЬНИКИ (8 типов)
     // ────────────────────────────────────────────────────────────────────────
     case 'g5_quad':
-    // ── 6 КЛАСС ──
+    // ── 6 КЛАСС (чистые числовые примеры, отличные от текстовых задач!) ──
     case 'g6_alg': {
-      const x = randInt(2, 12), k = randInt(2, 6), c = randInt(3, 18);
-      if (Math.random() < 0.5) {
-        const val = k * x + c;
-        return { topicId, prompt: `Найди значение ${k}x + ${c} при x = ${x}.`, answer: String(val),
-          hints: [`Подставь x = ${x}.`, `${k}·${x} = ${k*x}.`, `Ответ: ${val}.`] };
-      }
-      const rhs = k * x + c;
-      return { topicId, prompt: `Реши уравнение: ${k}x + ${c} = ${rhs}.`, answer: String(x),
-        hints: [`${k}x = ${rhs} − ${c} = ${rhs-c}.`, `x = ${rhs-c} : ${k}.`, `Ответ: ${x}.`] };
+      const v = pickVariant(topicId, 3);
+      const x = randInt(2, 12), k = randInt(2, 7), c = randInt(3, 19);
+      if (v === 0) return { topicId, prompt: `${k}x + ${c} = ${k*x+c}   ⇒   x = ?`, answer: String(x),
+        hints: [`${k}x = ${k*x+c} − ${c} = ${k*x}.`, `x = ${k*x} : ${k}.`, `Ответ: ${x}.`] };
+      if (v === 1) return { topicId, prompt: `Упрости и вычисли при x = ${x}:  ${k}x + ${c} − ${k-1}x`, answer: String(x + c),
+        hints: [`${k}x − ${k-1}x = x.`, `Осталось x + ${c}.`, `Ответ: ${x+c}.`] };
+      return { topicId, prompt: `При a = ${k}, b = ${c} вычисли:  3a + 2b`, answer: String(3*k + 2*c),
+        hints: [`3·${k} = ${3*k}.`, `2·${c} = ${2*c}.`, `Ответ: ${3*k+2*c}.`] };
     }
     case 'g6_frac': {
-      const d = pick([2, 3, 4, 5]), n = randInt(2, 8);
-      return { topicId, prompt: `Вычисли: ${n} : 1/${d}.`, answer: String(n * d),
+      const v = pickVariant(topicId, 2);
+      const d = pick([2, 3, 4, 5, 6]), n = randInt(2, 9);
+      if (v === 0) return { topicId, prompt: `${n} : (1/${d}) = ?`, answer: String(n * d),
         hints: [`Умножь на обратную дробь: ${n} · ${d}.`, `${n} · ${d} = ${n*d}.`, `Ответ: ${n*d}.`] };
+      const m = randInt(2, 6);
+      return { topicId, prompt: `(${m*3}/${d}) : (3/${d}) = ?`, answer: String(m),
+        hints: [`Знаменатели одинаковые — раздели числители.`, `${m*3} : 3 = ${m}.`, `Ответ: ${m}.`] };
     }
     case 'g6_ratio': {
-      const a = randInt(2, 5), b = randInt(3, 6), k = randInt(3, 9);
-      const total = (a + b) * k;
-      return { topicId, prompt: `Раздели ${total} в отношении ${a}:${b}. Найди большую часть.`, answer: String(Math.max(a, b) * k),
-        hints: [`Всего частей: ${a} + ${b} = ${a+b}.`, `1 часть: ${total} : ${a+b} = ${k}.`, `Ответ: ${Math.max(a,b)*k}.`] };
+      const v = pickVariant(topicId, 2);
+      const a = randInt(2, 5), b = randInt(3, 7), k = randInt(2, 9);
+      if (v === 0) return { topicId, prompt: `Реши пропорцию:  ${a} : ${b} = ${a*k} : x`, answer: String(b * k),
+        hints: [`x = (${b} · ${a*k}) : ${a}.`, `Множитель k = ${k}.`, `Ответ: ${b*k}.`] };
+      return { topicId, prompt: `${(a+b)*k} разделить в отношении ${a}:${b}. Меньшая часть?`, answer: String(Math.min(a,b)*k),
+        hints: [`Всего частей: ${a+b}.`, `1 часть = ${k}.`, `Ответ: ${Math.min(a,b)*k}.`] };
     }
     case 'g6_pct': {
-      if (Math.random() < 0.5) {
-        const base = randInt(5, 25) * 10000;
-        const ans = Math.round(base * 1.12);
-        return { topicId, prompt: `Цена без НДС — ${fmtNum(base)} сум. Найди цену с НДС 12%.`, answer: String(ans),
-          hints: [`НДС = ${fmtNum(base)} · 0,12 = ${fmtNum(Math.round(base*0.12))}.`, `Сложи с базовой ценой.`, `Ответ: ${fmtNum(ans)} сум.`] };
-      }
-      const base = randInt(4, 20) * 10000, disc = pick([10, 20, 25]);
-      const ans = Math.round(base * (100 - disc) / 100);
-      return { topicId, prompt: `Товар стоил ${fmtNum(base)} сум. Скидка ${disc}%. Новая цена?`, answer: String(ans),
-        hints: [`Осталось ${100-disc}% от цены.`, `${fmtNum(base)} · ${100-disc} / 100.`, `Ответ: ${fmtNum(ans)} сум.`] };
+      const v = pickVariant(topicId, 3);
+      if (v === 0) { const p = pick([10, 20, 25, 50]), base = randInt(2, 12) * 40; return { topicId, prompt: `${p}% от ${base} = ?`, answer: String(base * p / 100), hints: [`${base} · ${p} : 100.`, `Считай аккуратно.`, `Ответ: ${base*p/100}.`] }; }
+      if (v === 1) { const p = pick([10, 20, 25, 50]), part = randInt(2, 12) * 5; return { topicId, prompt: `Если ${p}% числа равно ${part}, найди само число.`, answer: String(part * 100 / p), hints: [`${part} : ${p} · 100.`, `Умножь на ${100/p}.`, `Ответ: ${part*100/p}.`] }; }
+      const n = randInt(5, 20) * 1000;
+      return { topicId, prompt: `${fmtNum(n)} + 12% = ?`, answer: String(Math.round(n * 1.12)), hints: [`12% = ${fmtNum(Math.round(n*0.12))}.`, `Сложи с ${fmtNum(n)}.`, `Ответ: ${fmtNum(Math.round(n*1.12))}.`] };
     }
     case 'g6_angles': {
-      const a = randInt(30, 80), b = randInt(35, 70);
-      return { topicId, prompt: `Два угла треугольника равны ${a}° и ${b}°. Найди третий угол.`, answer: String(180 - a - b),
-        hints: [`Сумма углов треугольника = 180°.`, `${a} + ${b} = ${a+b}°.`, `Ответ: ${180-a-b}°.`] };
+      const a = randInt(25, 75), b = randInt(35, 75);
+      if (Math.random() < 0.5) return { topicId, prompt: `∠A = ${a}°, ∠B = ${b}° (в △ABC).  ∠C = ?`, answer: String(180 - a - b), hints: [`180° − (${a}° + ${b}°).`, `180 − ${a+b}.`, `Ответ: ${180-a-b}°.`] };
+      const x = randInt(30, 145);
+      return { topicId, prompt: `Смежный угол с ${x}°  ⇒  ?`, answer: String(180 - x), hints: [`Сумма смежных = 180°.`, `180 − ${x}.`, `Ответ: ${180-x}°.`] };
     }
     case 'g6_circle': {
       const r = randInt(2, 10);
       if (Math.random() < 0.5) {
         const c = +(2 * 3.14 * r).toFixed(2);
-        return { topicId, prompt: `Найди длину окружности с r = ${r} см (π = 3,14).`, answer: String(c),
-          hints: [`C = 2πr.`, `2 · 3,14 · ${r}.`, `Ответ: ${String(c).replace('.', ',')} см.`] };
+        return { topicId, prompt: `r = ${r}, π = 3,14   ⇒   C = 2πr = ?`, answer: String(c), hints: [`2 · 3,14 · ${r}.`, `6,28 · ${r}.`, `Ответ: ${String(c).replace('.', ',')}.`] };
       }
       const s = +(3.14 * r * r).toFixed(2);
-      return { topicId, prompt: `Найди площадь круга с r = ${r} см (π = 3,14).`, answer: String(s),
-        hints: [`S = πr².`, `3,14 · ${r*r}.`, `Ответ: ${String(s).replace('.', ',')} см².`] };
+      return { topicId, prompt: `r = ${r}, π = 3,14   ⇒   S = πr² = ?`, answer: String(s), hints: [`r² = ${r*r}.`, `3,14 · ${r*r}.`, `Ответ: ${String(s).replace('.', ',')}.`] };
     }
     case 'g6_speed': {
-      const v1 = randInt(4, 7) * 10, v2 = randInt(5, 8) * 10, t = randInt(2, 5);
-      return { topicId, prompt: `Два авто выехали навстречу: ${v1} км/ч и ${v2} км/ч. Встретились через ${t} ч. Какое было расстояние?`, answer: String((v1 + v2) * t),
-        hints: [`v_сбл = ${v1} + ${v2} = ${v1+v2} км/ч.`, `S = ${v1+v2} · ${t}.`, `Ответ: ${(v1+v2)*t} км.`] };
+      const v1 = randInt(4, 9) * 10, t = randInt(2, 6);
+      if (Math.random() < 0.5) return { topicId, prompt: `v = ${v1} км/ч, t = ${t} ч   ⇒   S = ?`, answer: String(v1 * t), hints: [`S = v · t.`, `${v1} · ${t}.`, `Ответ: ${v1*t}.`] };
+      const v2 = randInt(3, 6) * 10;
+      return { topicId, prompt: `v₁ = ${v1}, v₂ = ${v2} (навстречу), t = ${t} ч   ⇒   S = ?`, answer: String((v1 + v2) * t), hints: [`(${v1} + ${v2}) · ${t}.`, `${v1+v2} · ${t}.`, `Ответ: ${(v1+v2)*t}.`] };
     }
     case 'g6_vol': {
-      const a = randInt(2, 9), b = randInt(3, 8), c = randInt(2, 6);
-      return { topicId, prompt: `Найди объём кубоида с рёбрами ${a}, ${b} и ${c} см.`, answer: String(a * b * c),
-        hints: [`V = a · b · c.`, `${a} · ${b} = ${a*b}.`, `Ответ: ${a*b*c} см³.`] };
+      const a = randInt(2, 9), b = randInt(2, 8), c = randInt(2, 6);
+      if (Math.random() < 0.5) return { topicId, prompt: `V = ${a} · ${b} · ${c} = ?`, answer: String(a*b*c), hints: [`${a}·${b} = ${a*b}.`, `${a*b}·${c}.`, `Ответ: ${a*b*c}.`] };
+      return { topicId, prompt: `Куб: a = ${a}   ⇒   S_полн = 6a² = ?`, answer: String(6*a*a), hints: [`a² = ${a*a}.`, `6 · ${a*a}.`, `Ответ: ${6*a*a}.`] };
     }
     case 'g6_pie': {
       const pct = pick([10, 15, 20, 25, 30, 40, 50]);
-      const deg = 360 * pct / 100;
-      return { topicId, prompt: `Какой центральный угол (°) соответствует сектору ${pct}% на круговой диаграмме?`, answer: String(deg),
-        hints: [`Весь круг = 360°.`, `360 · ${pct} / 100.`, `Ответ: ${deg}°.`] };
+      return { topicId, prompt: `${pct}% круга  ⇒  угол (°) = ?`, answer: String(360 * pct / 100), hints: [`360° · ${pct} / 100.`, `1% = 3,6°.`, `Ответ: ${360*pct/100}°.`] };
     }
     case 'g6_nets': {
       const n = randInt(3, 8);
-      return { topicId, prompt: `Сколько всего рёбер у ${n}-угольной призмы?`, answer: String(3 * n),
-        hints: [`Формула рёбер призмы: 3n.`, `3 · ${n}.`, `Ответ: ${3*n}.`] };
+      if (Math.random() < 0.5) return { topicId, prompt: `${n}-угольная призма: число рёбер = 3n = ?`, answer: String(3*n), hints: [`3 · ${n}.`, `Рёбер сверху, снизу и сбоку по ${n}.`, `Ответ: ${3*n}.`] };
+      return { topicId, prompt: `${n}-угольная пирамида: число вершин = n + 1 = ?`, answer: String(n+1), hints: [`${n} в основании + 1 сверху.`, `${n} + 1.`, `Ответ: ${n+1}.`] };
     }
 
-    // ── 7 КЛАСС — АЛГЕБРА ──
+    // ── 7 КЛАСС — МАТЕМАТИКА Ч. 1 (чистые числовые примеры) ──
     case 'g7_alg_divis': {
-      const k = randInt(2, 12);
-      return { topicId, prompt: `Вычисли: √${k*k}.`, answer: String(k),
-        hints: [`Какое число в квадрате даёт ${k*k}?`, `${k}² = ${k*k}.`, `Ответ: ${k}.`] };
+      const v = pickVariant(topicId, 3);
+      if (v === 0) { const k = randInt(2, 14); return { topicId, prompt: `√${k*k} = ?`, answer: String(k), hints: [`${k}² = ${k*k}.`, `Корень положительный.`, `Ответ: ${k}.`] }; }
+      if (v === 1) { const k = randInt(2, 7); return { topicId, prompt: `∛${k*k*k} = ?`, answer: String(k), hints: [`${k}³ = ${k*k*k}.`, `Подбери куб.`, `Ответ: ${k}.`] }; }
+      const p = pick([2, 3, 5]), e = randInt(2, 4);
+      return { topicId, prompt: `${p}^${e} = ?`, answer: String(Math.pow(p, e)), hints: [`Умножь ${p} само на себя ${e} раз.`, `Считай по шагам.`, `Ответ: ${Math.pow(p, e)}.`] };
     }
     case 'g7_alg_real': {
-      const a = -randInt(2, 15), b = randInt(3, 18);
-      return { topicId, prompt: `Вычисли: (${a}) + ${b}.`, answer: String(a + b),
-        hints: [`Двигайся вправо по числовой оси от ${a}.`, `${a} + ${b} = ${a+b}.`, `Ответ: ${a+b}.`] };
+      const v = pickVariant(topicId, 3);
+      const a = -randInt(2, 18), b = randInt(3, 20);
+      if (v === 0) return { topicId, prompt: `(${a}) + ${b} = ?`, answer: String(a + b), hints: [`Из большего модуля вычти меньший.`, `Знак большего по модулю.`, `Ответ: ${a+b}.`] };
+      if (v === 1) { const c = -randInt(2, 9); return { topicId, prompt: `(${a}) · (${c}) = ?`, answer: String(a * c), hints: [`Минус на минус = плюс.`, `${Math.abs(a)} · ${Math.abs(c)}.`, `Ответ: ${a*c}.`] }; }
+      const d = randInt(1, 5); return { topicId, prompt: `|${a}| − ${d} = ?`, answer: String(Math.abs(a) - d), hints: [`|${a}| = ${Math.abs(a)}.`, `${Math.abs(a)} − ${d}.`, `Ответ: ${Math.abs(a) - d}.`] };
     }
     case 'g7_alg_approx': {
       const n = randInt(12, 98) * 10 + randInt(1, 9);
       const ans = Math.round(n / 10) * 10;
-      return { topicId, prompt: `Округли число ${n} до десятков.`, answer: String(ans),
-        hints: [`Смотри на цифру единиц (${n % 10}).`, `≥ 5 — округляем вверх.`, `Ответ: ${ans}.`] };
-    }
-    case 'g7_alg_expr': {
-      const a = randInt(2, 6), b = randInt(2, 5), c = randInt(1, 3);
-      return { topicId, prompt: `Упрости x^${a} · x^${b} : x^${c}. Запиши показатель степени при x.`, answer: String(a + b - c),
-        hints: [`Показатели: ${a} + ${b} − ${c}.`, `Сложи и вычти.`, `Ответ: ${a+b-c}.`] };
-    }
-    case 'g7_alg_poly': {
-      const a = randInt(2, 7), b = randInt(2, 6), c = randInt(1, 4);
-      return { topicId, prompt: `Приведи подобные ${a}x + ${b}x − ${c}x. Запиши коэффициент при x.`, answer: String(a + b - c),
-        hints: [`Считай коэффициенты: ${a} + ${b} − ${c}.`, `${a+b} − ${c}.`, `Ответ: ${a+b-c}.`] };
-    }
-    case 'g7_alg_fsu': {
-      const a = randInt(15, 40), b = randInt(5, 14);
-      return { topicId, prompt: `Вычисли по разности квадратов: ${a}² − ${b}².`, answer: String(a*a - b*b),
-        hints: [`(${a} − ${b})(${a} + ${b}).`, `${a-b} · ${a+b}.`, `Ответ: ${a*a-b*b}.`] };
-    }
-    case 'g7_alg_frac': {
-      const a = randInt(1, 6), x = randInt(a + 2, a + 10);
-      return { topicId, prompt: `Сократи (x² − ${a*a})/(x − ${a}) и вычисли при x = ${x}.`, answer: String(x + a),
-        hints: [`Разложи числитель: (x − ${a})(x + ${a}).`, `Останется x + ${a}.`, `Ответ: ${x+a}.`] };
-    }
-    case 'g7_alg_eq': {
-      const x = randInt(2, 12), a = randInt(4, 8), b = randInt(2, 3), c = (a - b) * x;
-      return { topicId, prompt: `Реши уравнение: ${a}x = ${b}x + ${c}.`, answer: String(x),
-        hints: [`${a}x − ${b}x = ${c}.`, `${a-b}x = ${c}.`, `Ответ: ${x}.`] };
-    }
-    case 'g7_alg_func': {
-      const k = randInt(2, 6), b = randInt(1, 8), x = randInt(1, 6);
-      return { topicId, prompt: `Дана функция y = ${k}x + ${b}. Найди y при x = ${x}.`, answer: String(k * x + b),
-        hints: [`Подставь x = ${x}.`, `${k*x} + ${b}.`, `Ответ: ${k*x+b}.`] };
-    }
-    case 'g7_alg_sys': {
-      const x = randInt(3, 12), y = randInt(1, x - 1);
-      return { topicId, prompt: `Реши систему: x + y = ${x+y}, x − y = ${x-y}. Найди x.`, answer: String(x),
-        hints: [`Сложи оба уравнения.`, `2x = ${(x+y)+(x-y)}.`, `Ответ: ${x}.`] };
+      return { topicId, prompt: `${n} ≈ ? (до десятков)`, answer: String(ans), hints: [`Цифра единиц: ${n%10}.`, `≥ 5 — вверх.`, `Ответ: ${ans}.`] };
     }
 
-    // ── 7 КЛАСС — ГЕОМЕТРИЯ ──
+    // ── 7 КЛАСС — АЛГЕБРА (чистые алгебраические примеры) ──
+    case 'g7_alg_expr': {
+      const a = randInt(2, 7), b = randInt(2, 6), c = randInt(1, 4);
+      if (Math.random() < 0.5) return { topicId, prompt: `x^${a} · x^${b} : x^${c} = x^?`, answer: String(a+b-c), hints: [`${a} + ${b} − ${c}.`, `Сложи и вычти показатели.`, `Ответ: ${a+b-c}.`] };
+      return { topicId, prompt: `(a^${a})^${b} = a^?`, answer: String(a*b), hints: [`Показатели перемножаются.`, `${a} · ${b}.`, `Ответ: ${a*b}.`] };
+    }
+    case 'g7_alg_poly': {
+      const a = randInt(2, 8), b = randInt(2, 7), c = randInt(1, 5);
+      return { topicId, prompt: `${a}x + ${b}x − ${c}x = ?·x`, answer: String(a+b-c), hints: [`${a} + ${b} − ${c}.`, `Считай коэффициенты.`, `Ответ: ${a+b-c}.`] };
+    }
+    case 'g7_alg_fsu': {
+      const a = randInt(15, 45), b = randInt(5, 14);
+      return { topicId, prompt: `${a}² − ${b}² = ?`, answer: String(a*a-b*b), hints: [`(${a}−${b})(${a}+${b}).`, `${a-b} · ${a+b}.`, `Ответ: ${a*a-b*b}.`] };
+    }
+    case 'g7_alg_frac': {
+      const a = randInt(1, 6), x = randInt(a+2, a+12);
+      return { topicId, prompt: `(x² − ${a*a}) / (x − ${a}) при x = ${x}`, answer: String(x+a), hints: [`Сократи (x − ${a}).`, `Останется x + ${a}.`, `Ответ: ${x+a}.`] };
+    }
+    case 'g7_alg_eq': {
+      const x = randInt(2, 14), a = randInt(4, 9), b = randInt(2, 3), c = (a - b) * x;
+      return { topicId, prompt: `${a}x = ${b}x + ${c}   ⇒   x = ?`, answer: String(x), hints: [`(${a}−${b})x = ${c}.`, `${a-b}x = ${c}.`, `Ответ: ${x}.`] };
+    }
+    case 'g7_alg_func': {
+      const k = randInt(2, 7), b = randInt(1, 9), x = randInt(1, 6);
+      return { topicId, prompt: `y = ${k}x + ${b},  x = ${x}   ⇒   y = ?`, answer: String(k*x+b), hints: [`${k}·${x} + ${b}.`, `${k*x} + ${b}.`, `Ответ: ${k*x+b}.`] };
+    }
+    case 'g7_alg_sys': {
+      const x = randInt(3, 14), y = randInt(1, x-1);
+      return { topicId, prompt: `{ x + y = ${x+y};  x − y = ${x-y} }   ⇒   x = ?`, answer: String(x), hints: [`Сложи уравнения: 2x = ${2*x}.`, `x = ${2*x} : 2.`, `Ответ: ${x}.`] };
+    }
+
+    // ── 7 КЛАСС — ГЕОМЕТРИЯ (чистые числовые расчёты) ──
     case 'g7_geo_intro': {
-      const a = randInt(25, 140);
-      return { topicId, prompt: `Найди угол, смежный с углом ${a}°.`, answer: String(180 - a),
-        hints: [`Сумма смежных углов = 180°.`, `180 − ${a}.`, `Ответ: ${180-a}°.`] };
+      const a = randInt(25, 150);
+      return { topicId, prompt: `∠1 = ${a}° (смежный с ∠2)   ⇒   ∠2 = ?`, answer: String(180-a), hints: [`180° − ${a}°.`, `Сумма смежных 180°.`, `Ответ: ${180-a}°.`] };
     }
     case 'g7_geo_par': {
-      const a = randInt(40, 140);
-      return { topicId, prompt: `При параллельных прямых один односторонний угол ${a}°. Найди второй.`, answer: String(180 - a),
-        hints: [`Сумма односторонних углов = 180°.`, `180 − ${a}.`, `Ответ: ${180-a}°.`] };
+      const a = randInt(35, 145);
+      return { topicId, prompt: `a ∥ b, односторонние углы: ${a}° и x°   ⇒   x = ?`, answer: String(180-a), hints: [`180° − ${a}°.`, `Сумма односторонних 180°.`, `Ответ: ${180-a}°.`] };
     }
     case 'g7_geo_tri': {
-      const s = randInt(4, 14), base = randInt(3, 10);
-      return { topicId, prompt: `Боковая сторона равнобедренного треугольника ${s} см, основание ${base} см. Найди периметр.`, answer: String(2 * s + base),
-        hints: [`P = 2·${s} + ${base}.`, `${2*s} + ${base}.`, `Ответ: ${2*s+base} см.`] };
+      const s = randInt(4, 15), base = randInt(3, 12);
+      return { topicId, prompt: `Равнобедр. △: a = b = ${s}, c = ${base}   ⇒   P = ?`, answer: String(2*s+base), hints: [`2·${s} + ${base}.`, `${2*s} + ${base}.`, `Ответ: ${2*s+base}.`] };
     }
     case 'g7_geo_rel': {
-      const leg = randInt(3, 15);
-      return { topicId, prompt: `В прямоугольном треугольнике катет против угла 30° равен ${leg} см. Найди гипотенузу.`, answer: String(2 * leg),
-        hints: [`Катет против 30° = половине гипотенузы.`, `2 · ${leg}.`, `Ответ: ${2*leg} см.`] };
+      const leg = randInt(3, 18);
+      return { topicId, prompt: `Прямоуг. △, катет против 30° = ${leg}   ⇒   гипотенуза = ?`, answer: String(2*leg), hints: [`c = 2 · ${leg}.`, `В 2 раза больше катета.`, `Ответ: ${2*leg}.`] };
     }
     case 'g7_geo_poly': {
-      const n = randInt(4, 10);
-      return { topicId, prompt: `Найди сумму внутренних углов выпуклого ${n}-угольника.`, answer: String((n - 2) * 180),
-        hints: [`180° · (n − 2).`, `180 · ${n - 2}.`, `Ответ: ${(n-2)*180}°.`] };
+      const n = randInt(4, 12);
+      return { topicId, prompt: `Выпуклый ${n}-угольник:  S_∠ = 180°·(${n}−2) = ?`, answer: String((n-2)*180), hints: [`${n-2} · 180°.`, `Формула 180°(n−2).`, `Ответ: ${(n-2)*180}°.`] };
     }
 
     default: {
@@ -4487,9 +4479,9 @@ export default function App() {
         ================================================================ */}
         {view === 'map' && (
           <div className="space-y-4">
-            {/* Выбор класса (с иконками, без цифр и без «Все») + поиск */}
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="inline-flex bg-white p-1 rounded-xl rbx-card-sm gap-1">
+            {/* Выбор класса (ровная сетка 2×2 на телефоне, 4 в ряд на ПК) + поиск */}
+            <div className="flex flex-col md:flex-row md:items-center gap-2.5">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-white p-1.5 rounded-xl rbx-card-sm flex-1">
                 {[
                   { id: 4, label: '4 класс', Icon: Layers },
                   { id: 5, label: '5 класс', Icon: GraduationCap },
@@ -4498,46 +4490,47 @@ export default function App() {
                 ].map(({ id, label, Icon }) => (
                   <button
                     key={id}
-                    onClick={() => { sfx.click(); setGradeFilter(id); }}
-                    className={`rbx-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-black uppercase tracking-wide transition flex items-center gap-1.5 ${
+                    onClick={() => { sfx.click(); setGradeFilter(id); if (id === 7) setG7Section('all'); }}
+                    className={`rbx-btn w-full justify-center whitespace-nowrap px-3 py-2.5 rounded-lg text-xs sm:text-sm font-black uppercase tracking-wide transition flex items-center gap-1.5 ${
                       gradeFilter === id
                         ? 'bg-[#E2231A] text-white border-2 border-[#191B1D] shadow-[0_2px_0_#191B1D]'
-                        : 'text-slate-700 hover:bg-slate-100 border-2 border-transparent'
+                        : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border-2 border-slate-200'
                     }`}
                   >
-                    <Icon className="w-4 h-4" />
-                    {label}
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span>{label}</span>
                   </button>
                 ))}
               </div>
 
-              <div className="relative flex-1 min-w-[180px] max-w-xs">
+              <div className="relative w-full md:w-64 shrink-0">
                 <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Найти тему..."
-                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-white rbx-card-sm text-xs sm:text-sm font-bold text-[#191B1D] focus:outline-none focus:border-[#00A2FF]"
+                  className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white rbx-card-sm text-xs sm:text-sm font-bold text-[#191B1D] focus:outline-none focus:border-[#00A2FF]"
                 />
               </div>
             </div>
 
-            {/* Внутренний переключатель разделов для 7 класса: Алгебра / Геометрия */}
+            {/* Внутренний переключатель разделов для 7 класса: Математика Ч.1 / Алгебра / Геометрия */}
             {gradeFilter === 7 && (
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                 {[
-                  { id: 'all', label: 'Все разделы (15)' },
-                  { id: 'algebra', label: 'Алгебра (10)' },
-                  { id: 'geometry', label: 'Геометрия (5)' }
+                  { id: 'all', label: 'Все (15)', active: 'bg-[#191B1D] text-white' },
+                  { id: 'math', label: 'Математика (3)', active: 'bg-[#00A2FF] text-white' },
+                  { id: 'algebra', label: 'Алгебра (7)', active: 'bg-[#7C3AED] text-white' },
+                  { id: 'geometry', label: 'Геометрия (5)', active: 'bg-[#00B06F] text-white' }
                 ].map((tab) => (
                   <button
                     key={tab.id}
                     onClick={() => { sfx.click(); setG7Section(tab.id); }}
-                    className={`rbx-btn px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wide border-2 transition ${
+                    className={`rbx-btn w-full justify-center whitespace-nowrap px-3 py-2 rounded-lg text-xs font-black uppercase tracking-wide border-2 transition ${
                       g7Section === tab.id
-                        ? 'bg-[#00A2FF] text-white border-[#191B1D] shadow-[0_2px_0_#191B1D]'
-                        : 'bg-white text-slate-700 border-[#232527]/30 hover:border-[#00A2FF]'
+                        ? `${tab.active} border-[#191B1D] shadow-[0_2px_0_#191B1D]`
+                        : 'bg-white text-slate-700 border-[#232527]/25 hover:border-[#191B1D]'
                     }`}
                   >
                     {tab.label}
@@ -4568,7 +4561,7 @@ export default function App() {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wide">
-                          {topic.grade} класс{topic.section === 'algebra' ? ' • Алгебра' : topic.section === 'geometry' ? ' • Геометрия' : ''} • {topic.num}
+                          {topic.grade} класс{topic.section === 'math' ? ' • Математика' : topic.section === 'algebra' ? ' • Алгебра' : topic.section === 'geometry' ? ' • Геометрия' : ''} • {topic.num}
                         </span>
                         {attempts > 0 && (
                           <span className="text-[11px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-md">
@@ -4596,17 +4589,31 @@ export default function App() {
               };
 
               if (gradeFilter === 7) {
+                const mathTopics = filteredTopics.filter((t) => t.section === 'math');
                 const algTopics = filteredTopics.filter((t) => t.section === 'algebra');
                 const geoTopics = filteredTopics.filter((t) => t.section === 'geometry');
                 return (
                   <div className="space-y-5">
+                    {mathTopics.length > 0 && (
+                      <div className="space-y-2.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="px-2.5 py-1 rounded-lg bg-[#00A2FF] text-white text-xs font-black uppercase tracking-wide border-2 border-[#191B1D] shadow-[0_2px_0_#191B1D]">
+                            Математика (Ч. 1)
+                          </span>
+                          <span className="text-xs font-bold text-slate-600">Исследования и открытия, 7 кл., Часть 1 (2026)</span>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                          {mathTopics.map(renderCard)}
+                        </div>
+                      </div>
+                    )}
                     {algTopics.length > 0 && (
                       <div className="space-y-2.5">
-                        <div className="flex items-center gap-2">
-                          <span className="px-2.5 py-1 rounded-lg bg-[#191B1D] text-white text-xs font-black uppercase tracking-wide border-2 border-[#191B1D]">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="px-2.5 py-1 rounded-lg bg-[#7C3AED] text-white text-xs font-black uppercase tracking-wide border-2 border-[#191B1D] shadow-[0_2px_0_#191B1D]">
                             Алгебра
                           </span>
-                          <span className="text-xs font-bold text-slate-600">Математика Ч.1 (2026) + Алгебра 7 (2022)</span>
+                          <span className="text-xs font-bold text-slate-600">Учебник «Алгебра 7 класс» (2022)</span>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                           {algTopics.map(renderCard)}
@@ -4615,11 +4622,11 @@ export default function App() {
                     )}
                     {geoTopics.length > 0 && (
                       <div className="space-y-2.5">
-                        <div className="flex items-center gap-2">
-                          <span className="px-2.5 py-1 rounded-lg bg-[#00B06F] text-white text-xs font-black uppercase tracking-wide border-2 border-[#191B1D]">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="px-2.5 py-1 rounded-lg bg-[#00B06F] text-white text-xs font-black uppercase tracking-wide border-2 border-[#191B1D] shadow-[0_2px_0_#191B1D]">
                             Геометрия
                           </span>
-                          <span className="text-xs font-bold text-slate-600">Математика Ч.1 (2026) + Геометрия 7 (2022)</span>
+                          <span className="text-xs font-bold text-slate-600">Учебник «Геометрия 7 класс» (2022)</span>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                           {geoTopics.map(renderCard)}
@@ -4674,6 +4681,11 @@ export default function App() {
                       <option key={t.id} value={t.id}>{t.num} {t.title}</option>
                     ))}
                   </optgroup>
+                  <optgroup label="7 класс — Математика (Ч. 1)">
+                    {TOPICS.filter((t) => t.grade === 7 && t.section === 'math').map((t) => (
+                      <option key={t.id} value={t.id}>{t.num} {t.title}</option>
+                    ))}
+                  </optgroup>
                   <optgroup label="7 класс — Алгебра">
                     {TOPICS.filter((t) => t.grade === 7 && t.section === 'algebra').map((t) => (
                       <option key={t.id} value={t.id}>{t.num} {t.title}</option>
@@ -4706,45 +4718,51 @@ export default function App() {
                 </div>
               </div>
 
-              {/* 4 вкладки внутри урока */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 bg-slate-200/80 p-1 rounded-lg border-2 border-[#232527] text-xs font-black uppercase gap-1">
+              {/* 4 вкладки внутри урока — чётко разные по цвету и значкам */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 bg-slate-100 p-1.5 rounded-xl border-2 border-[#232527] text-[11px] sm:text-xs font-black uppercase gap-1.5">
                 <button
                   onClick={() => { sfx.click(); setLessonTab('lab'); }}
-                  className={`py-1.5 px-2 rounded-lg transition ${
-                    lessonTab === 'lab' ? 'bg-white text-purple-700 shadow-sm' : 'text-slate-600'
+                  className={`rbx-btn py-2 px-2 rounded-lg transition flex items-center justify-center gap-1.5 border-2 ${
+                    lessonTab === 'lab'
+                      ? 'bg-[#7C3AED] text-white border-[#191B1D] shadow-[0_2px_0_#191B1D]'
+                      : 'bg-white text-purple-700 border-purple-200 hover:bg-purple-50'
                   }`}
                 >
-                  Правило и Лаборатория
+                  <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">Правило / Лаб</span>
                 </button>
                 <button
                   onClick={() => switchPracticeMode('numeric')}
-                  className={`py-1.5 px-2 rounded-lg transition ${
+                  className={`rbx-btn py-2 px-2 rounded-lg transition flex items-center justify-center gap-1.5 border-2 ${
                     lessonTab === 'practice' && practiceMode === 'numeric'
-                      ? 'bg-white text-sky-700 shadow-sm'
-                      : 'text-slate-600'
+                      ? 'bg-[#00A2FF] text-white border-[#191B1D] shadow-[0_2px_0_#191B1D]'
+                      : 'bg-white text-sky-700 border-sky-200 hover:bg-sky-50'
                   }`}
                 >
-                  Числовые примеры
+                  <Calculator className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">Числовые</span>
                 </button>
                 <button
                   onClick={() => switchPracticeMode('word')}
-                  className={`py-1.5 px-2 rounded-lg transition ${
+                  className={`rbx-btn py-2 px-2 rounded-lg transition flex items-center justify-center gap-1.5 border-2 ${
                     lessonTab === 'practice' && practiceMode === 'word'
-                      ? 'bg-white text-emerald-700 shadow-sm'
-                      : 'text-slate-600'
+                      ? 'bg-[#00B06F] text-white border-[#191B1D] shadow-[0_2px_0_#191B1D]'
+                      : 'bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50'
                   }`}
                 >
-                  Текстовые задачи
+                  <Edit3 className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">Текстовые</span>
                 </button>
                 <button
                   onClick={() => switchPracticeMode('mixed')}
-                  className={`py-1.5 px-2 rounded-lg transition ${
+                  className={`rbx-btn py-2 px-2 rounded-lg transition flex items-center justify-center gap-1.5 border-2 ${
                     lessonTab === 'practice' && practiceMode === 'mixed'
-                      ? 'bg-white text-amber-700 shadow-sm'
-                      : 'text-slate-600'
+                      ? 'bg-[#F59E0B] text-[#191B1D] border-[#191B1D] shadow-[0_2px_0_#191B1D]'
+                      : 'bg-white text-amber-700 border-amber-200 hover:bg-amber-50'
                   }`}
                 >
-                  Смешанный (СОР/СОЧ)
+                  <Zap className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">СОР / СОЧ</span>
                 </button>
               </div>
             </div>
