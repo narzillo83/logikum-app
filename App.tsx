@@ -6826,9 +6826,9 @@ export default function App() {
               <div className="font-black text-sm sm:text-base tracking-wide uppercase text-white leading-tight">
                 Логикум
               </div>
-              <!-- <div className="text-[10px] font-extrabold tracking-widest uppercase text-[#FFC42E] leading-tight">
+             <div className="text-[10px] font-extrabold tracking-widest uppercase text-[#FFC42E] leading-tight">
                 Roblox Edition
-              </div> -->
+              </div>
             </div>
           </button>
 
