@@ -675,10 +675,10 @@ const TOPICS = [
     parentTip: 'Склейте из бумаги простой куб или пирамиду — так понятие развёртки запоминается навсегда.'
   },
 
-  // --- 7 КЛАСС — АЛГЕБРА (Матем. 7 Ч.1, 2026 + Алгебра 7, 2022) ---
+  // --- 7 КЛАСС (Математика. Исследования и открытия, Ч. 1, 2026 — 7 глав) ---
   {
-    id: 'g7_alg_divis', grade: 7, section: 'math', num: 'М 7.1',
-    title: 'Делители, НОД и НОК',
+    id: 'g7_alg_divis', grade: 7, section: 'math', num: '7.1',
+    title: 'Делители и кратные',
     shortDesc: 'Простые числа, разложение, НОД, НОК, квадратный и кубический корень',
     labType: 'divis_lab',
     theory: 'НОД равен произведению общих простых множителей с наименьшими показателями. НОК — всех простых множителей с наибольшими показателями.',
@@ -691,9 +691,9 @@ const TOPICS = [
     parentTip: 'Задачи про «снова встретятся одновременно» всегда решаются через НОК.'
   },
   {
-    id: 'g7_alg_real', grade: 7, section: 'math', num: 'М 7.2',
+    id: 'g7_alg_real', grade: 7, section: 'math', num: '7.2',
     title: 'Действительные числа',
-    shortDesc: 'Отрицательные числа, числовая ось, модуль и все 4 действия',
+    shortDesc: 'Отрицательные числа, числовая ось, модуль, рациональные и иррациональные числа',
     labType: 'number_line_lab',
     theory: 'На числовой оси положительные числа расположены справа от нуля, отрицательные — слева. Модуль числа |a| — это расстояние от точки a до нуля.',
     formula: '(−)·(−) = +  •  (−)·(+) = −  •  |a| ≥ 0',
@@ -705,9 +705,9 @@ const TOPICS = [
     parentTip: 'Используйте температуру воздуха или долг/баланс, чтобы легко понимать отрицательные числа.'
   },
   {
-    id: 'g7_alg_approx', grade: 7, section: 'math', num: 'М 7.3',
-    title: 'Приближения и прикидка',
-    shortDesc: 'Округление до разряда, значащие цифры, оценка результата',
+    id: 'g7_alg_approx', grade: 7, section: 'math', num: '7.3',
+    title: 'Приближение и прикидка',
+    shortDesc: 'Округление до заданного разряда, значащие цифры, оценка результата',
     labType: 'number_line_lab',
     theory: 'Если следующая после округляемого разряда цифра 5, 6, 7, 8 или 9 — округляем вверх. Если 0, 1, 2, 3, 4 — оставляем без изменений.',
     formula: 'Погрешность = |точное − приближённое|',
@@ -719,65 +719,23 @@ const TOPICS = [
     parentTip: 'Всегда учите ребёнка прикидывать порядок ответа до точных вычислений.'
   },
   {
-    id: 'g7_alg_expr', grade: 7, section: 'algebra', num: 'А 7.1',
-    title: 'Выражения и степень',
-    shortDesc: 'Свойства степени с натуральным показателем, раскрытие скобок',
+    id: 'g7_alg_expr', grade: 7, section: 'algebra', num: '7.4',
+    title: 'Основы алгебры и действия',
+    shortDesc: 'Упрощение линейных выражений, раскрытие скобок, разложение на множители',
     labType: 'order_lab',
-    theory: 'При умножении степеней с одинаковым основанием показатели складываются, при делении — вычитаются, при возведении степени в степень — перемножаются.',
-    formula: 'aᵐ·aⁿ = aᵐ⁺ⁿ  •  aᵐ:aⁿ = aᵐ⁻ⁿ  •  (aᵐ)ⁿ = aᵐⁿ  •  a⁰ = 1',
+    theory: 'При умножении степеней с одинаковым основанием показатели складываются, при раскрытии скобок умножаем каждый член внутри на общий множитель.',
+    formula: 'a(b + c) = ab + ac  •  aᵐ·aⁿ = aᵐ⁺ⁿ  •  −(a − b) = −a + b',
     extraTheory: [
-      { title: 'Нулевая степень', text: 'Любое ненулевое число в нулевой степени равно единице: 5⁰ = 1, 100⁰ = 1.' },
+      { title: 'Упрощение выражений', text: 'Складывай только подобные слагаемые (с одинаковой буквой): 5x + 3x − 2x = 6x.' },
       { title: 'Раскрытие скобок', text: 'Если перед скобкой минус — меняем знаки всех слагаемых внутри: −(a − b) = −a + b.' },
-      { title: 'Распределительное свойство', text: 'a(b + c) = ab + ac — действует и для раскрытия, и для вынесения за скобки.' }
+      { title: 'Разложение на множители', text: 'Выноси за скобки общий числовой и буквенный множитель.' }
     ],
-    parentTip: 'Проверяйте, чтобы ученик не складывал показатели там, где стоит знак «+» вместо «·».'
+    parentTip: 'Следите, чтобы ученик менял знак каждого слагаемого, если перед скобкой стоит минус.'
   },
   {
-    id: 'g7_alg_poly', grade: 7, section: 'algebra', num: 'А 7.2',
-    title: 'Одночлены и многочлены',
-    shortDesc: 'Стандартный вид, степень, действия над многочленами, множители',
-    labType: 'order_lab',
-    theory: 'Одночлен — произведение чисел и степеней переменных. Многочлен — сумма одночленов. Степень одночлена равна сумме показателей всех его переменных.',
-    formula: 'ax + ay = a(x + y)  •  (k₁xᵐ)(k₂xⁿ) = k₁k₂xᵐ⁺ⁿ',
-    extraTheory: [
-      { title: 'Умножение одночленов', text: 'Числа перемножаются отдельно, одинаковые переменные — по правилам степеней.' },
-      { title: 'Подобные члены', text: 'Складывать можно только одночлены с одинаковой буквенной частью.' },
-      { title: 'Вынесение общего множителя', text: 'Ищи НОД коэффициентов и наименьшую степень каждой общей переменной.' }
-    ],
-    parentTip: 'Аккуратно записывайте степени — потерянная двойка или минус меняют весь ответ.'
-  },
-  {
-    id: 'g7_alg_fsu', grade: 7, section: 'algebra', num: 'А 7.3',
-    title: 'Формулы сокр. умножения',
-    shortDesc: 'Квадрат суммы и разности, разность квадратов, куб суммы',
-    labType: 'area_rect',
-    theory: 'Формулы сокращённого умножения позволяют быстро раскрывать скобки, раскладывать многочлены на множители и считать в уме.',
-    formula: '(a±b)² = a² ± 2ab + b²  •  a² − b² = (a − b)(a + b)',
-    extraTheory: [
-      { title: 'Удвоенное произведение', text: 'Главная ошибка — забыть средний член 2ab! (a + b)² ≠ a² + b².' },
-      { title: 'Быстрый устный счёт', text: '49² = (50 − 1)² = 2500 − 100 + 1 = 2401; 27² − 17² = (27−17)(27+17) = 440.' },
-      { title: 'Кубы', text: '(a + b)³ = a³ + 3a²b + 3ab² + b³; a³ − b³ = (a − b)(a² + ab + b²).' }
-    ],
-    parentTip: 'Повесьте 5 формул ФСУ над рабочим столом — они понадобятся до самого 11 класса!'
-  },
-  {
-    id: 'g7_alg_frac', grade: 7, section: 'algebra', num: 'А 7.4',
-    title: 'Алгебраические дроби',
-    shortDesc: 'Сокращение, область определения (ОДЗ), сложение и умножение',
-    labType: 'fractions_lab',
-    theory: 'Дробь имеет смысл только тогда, когда её знаменатель не равен нулю. Сокращать можно только на общие множители (не на слагаемые!).',
-    formula: '(x² − a²) / (x − a) = x + a  (при x ≠ a)',
-    extraTheory: [
-      { title: 'Область определения', text: 'Чтобы найти запрещённое значение x, приравняй знаменатель к нулю и реши уравнение.' },
-      { title: 'Сокращение', text: 'Сначала разложи числитель и знаменатель на множители (часто через ФСУ), потом сокращай.' },
-      { title: 'Ловушка', text: 'В (x + 2) / x нельзя сократить x — сверху стоит сумма, а не произведение!' }
-    ],
-    parentTip: 'Всегда напоминайте: «сокращаем только множители!».'
-  },
-  {
-    id: 'g7_alg_eq', grade: 7, section: 'algebra', num: 'А 7.5',
+    id: 'g7_alg_eq', grade: 7, section: 'algebra', num: '7.5',
     title: 'Линейные уравнения',
-    shortDesc: 'Перенос слагаемых, скобки, дроби, текстовые задачи',
+    shortDesc: 'Уравнения со скобками и дробями, дробно-линейные и текстовые задачи',
     labType: 'balance_scale',
     theory: 'При переносе слагаемого из одной части уравнения в другую его знак меняется на противоположный. Слагаемые с x собирают слева, числа — справа.',
     formula: 'ax + b = c ⇒ ax = c − b ⇒ x = (c − b) / a',
@@ -786,107 +744,35 @@ const TOPICS = [
       { title: 'Текстовые задачи', text: 'Обозначь за x меньшую неизвестную величину, вырази остальные через x и составь уравнение.' },
       { title: 'Проверка', text: 'Подставь найденный корень в исходное уравнение — левая часть должна совпасть с правой.' }
     ],
-    parentTip: 'В учебнике Алгебры 7 рассказывается о методе аль-Хорезми «аль-джабр» — это как раз перенос слагаемых!'
+    parentTip: 'Приучите ребёнка подставлять найденный ответ обратно в условие для быстрой проверки.'
   },
   {
-    id: 'g7_alg_func', grade: 7, section: 'algebra', num: 'А 7.6',
-    title: 'Линейная функция',
-    shortDesc: 'Координатная плоскость, график y = kx + b, пересечения с осями',
-    labType: 'linear_func_lab',
-    theory: 'Графиком линейной функции y = kx + b является прямая. Число k отвечает за наклон (угловой коэффициент), а b — за точку пересечения с осью Oy.',
-    formula: 'y = kx + b  •  Oy: (0; b)  •  Ox: (−b/k; 0)',
-    extraTheory: [
-      { title: 'Знак коэффициента k', text: 'Если k > 0, прямая идёт вверх (возрастает). Если k < 0 — вниз. Если k = 0 — горизонтальна.' },
-      { title: 'Параллельные прямые', text: 'Две прямые параллельны, если их угловые коэффициенты равны: k₁ = k₂.' },
-      { title: 'Построение прямой', text: 'Для построения графика линейной функции достаточно найти всего ДВЕ точки.' }
-    ],
-    parentTip: 'Поиграйте с ползунками k и b в лаборатории ниже — так график становится интуитивно понятным.'
-  },
-  {
-    id: 'g7_alg_sys', grade: 7, section: 'algebra', num: 'А 7.7',
-    title: 'Системы и комбинаторика',
-    shortDesc: 'Методы подстановки и сложения, перестановки и сочетания',
-    labType: 'linear_func_lab',
-    theory: 'Решить систему — найти пару (x; y), подходящую в оба уравнения сразу. В комбинаторике правило произведения перемножает независимые выборы.',
-    formula: 'P(n) = n!  •  C(n, 2) = n(n − 1) / 2',
-    extraTheory: [
-      { title: 'Метод сложения', text: 'Если коэффициенты при y противоположны (+y и −y), сложи оба уравнения — одна переменная исчезнет.' },
-      { title: 'Перестановки', text: 'Число способов расставить n разных предметов в ряд равно n! = 1 · 2 · … · n.' },
-      { title: 'Сочетания пар', text: 'Число матчей «каждый с каждым» среди n участников равно n(n − 1) / 2.' }
-    ],
-    parentTip: 'Обязательно записывайте в ответ обе координаты (x; y) и проверяйте подстановкой в оба уравнения.'
-  },
-
-  // --- 7 КЛАСС — ГЕОМЕТРИЯ (Геометрия 7, 2022 + Матем. 7 Ч.1, 2026) ---
-  {
-    id: 'g7_geo_intro', grade: 7, section: 'geometry', num: 'Г 7.1',
-    title: 'Отрезки и углы',
-    shortDesc: 'Точка, прямая, луч, середина отрезка, смежные и вертикальные углы',
-    labType: 'angles_lab',
-    theory: 'Длина отрезка равна сумме длин его частей. Смежные углы в сумме дают 180°, а вертикальные углы всегда равны между собой.',
-    formula: 'AC = AB + BC  •  ∠1 + ∠2 = 180° (смежные)',
-    extraTheory: [
-      { title: 'Середина отрезка', text: 'Точка M — середина AC, если AM = MC = AC : 2.' },
-      { title: 'Биссектриса угла', text: 'Луч, который делит угол на два равных угла.' },
-      { title: 'Перпендикулярные прямые', text: 'Пересекаются под прямым углом 90° (обозначение: a ⊥ b).' }
-    ],
-    parentTip: 'Приучите ребёнка делать аккуратный чертёж и отмечать равные отрезки/углы штрихами и дугами.'
-  },
-  {
-    id: 'g7_geo_par', grade: 7, section: 'geometry', num: 'Г 7.2',
-    title: 'Параллельные прямые',
-    shortDesc: 'Признаки параллельности, соответственные, накрест лежащие, односторонние углы',
+    id: 'g7_geo_par', grade: 7, section: 'geometry', num: '7.6',
+    title: 'Углы и параллельные прямые',
+    shortDesc: 'Точка, прямая, плоскость, смежные, вертикальные и параллельные прямые',
     labType: 'parallel_angles_lab',
     theory: 'При пересечении двух параллельных прямых секущей соответственные и накрест лежащие углы равны, а сумма односторонних равна 180°.',
     formula: 'a ∥ b ⇒ ∠соотв = ∠соотв,  ∠накр = ∠накр,  ∠одност₁ + ∠одност₂ = 180°',
     extraTheory: [
-      { title: 'Три пары углов', text: 'Острый с острым всегда равны; тупой с тупым всегда равны; острый + тупой = 180°.' },
-      { title: 'Признаки параллельности', text: 'Если равны накрест лежащие или соответственные углы — прямые параллельны.' },
-      { title: 'Аксиома параллельности', text: 'Через точку вне прямой можно провести ровно одну прямую, параллельную данной.' }
+      { title: 'Смежные и вертикальные', text: 'Сумма смежных углов равна 180°. Вертикальные углы всегда равны.' },
+      { title: 'Три пары при секущей', text: 'Острый с острым равны; тупой с тупым равны; острый + тупой = 180°.' },
+      { title: 'Признаки параллельности', text: 'Если равны накрест лежащие или соответственные углы — прямые параллельны.' }
     ],
-    parentTip: 'Подвигайте угол секущей в лаборатории — сразу видно, как 8 углов разбиваются на две равные четвёрки.'
+    parentTip: 'Подвигайте угол секущей в лаборатории — сразу видно, как 8 углов делятся на две равные четвёрки.'
   },
   {
-    id: 'g7_geo_tri', grade: 7, section: 'geometry', num: 'Г 7.3',
-    title: 'Треугольники и равенство',
-    shortDesc: 'Виды треугольников, медиана, высота, биссектриса, признаки СУС, УСУ, ССС',
+    id: 'g7_geo_tri', grade: 7, section: 'geometry', num: '7.7',
+    title: 'Треугольники и многоугольники',
+    shortDesc: 'Треугольники, четырёхугольники, многоугольники и их построения',
     labType: 'tri_angles_lab',
-    theory: 'Два треугольника равны по I признаку (СУС — две стороны и угол между ними), II признаку (УСУ — сторона и два прилежащих угла) или III признаку (ССС — три стороны).',
-    formula: 'P = a + b + c  •  СУС  •  УСУ  •  ССС',
+    theory: 'Сумма углов треугольника равна 180°, четырёхугольника — 360°, выпуклого n-угольника — 180°·(n − 2).',
+    formula: 'P_△ = a + b + c  •  S_∠ = 180°(n − 2)',
     extraTheory: [
-      { title: 'Медиана, высота, биссектриса', text: 'Медиана делит сторону пополам, высота падает под 90°, биссектриса делит угол пополам.' },
-      { title: 'Равнобедренный треугольник', text: 'Боковые стороны равны, углы при основании равны, а медиана к основанию — это и высота, и биссектриса.' },
-      { title: 'Равносторонний треугольник', text: 'Все 3 стороны равны, все 3 угла по 60°.' }
+      { title: 'Виды треугольников', text: 'Равнобедренный (2 равные стороны и 2 равных угла), равносторонний (все по 60°), прямоугольный (90°).' },
+      { title: 'Четырёхугольники', text: 'Параллелограмм, прямоугольник, ромб, квадрат и трапеция — сумма всех углов 360°.' },
+      { title: 'Построения', text: 'Стройте треугольники и четырёхугольники по данным сторонам и углам с помощью линейки и транспортира/циркуля.' }
     ],
-    parentTip: 'При доказательстве равенства всегда записывай три пары равных элементов и указывай название признака.'
-  },
-  {
-    id: 'g7_geo_rel', grade: 7, section: 'geometry', num: 'Г 7.4',
-    title: 'Соотношения в треугольнике',
-    shortDesc: 'Сумма углов, внешний угол, прямоугольный треугольник, угол 30°',
-    labType: 'tri_angles_lab',
-    theory: 'Внешний угол треугольника равен сумме двух не смежных с ним внутренних углов. В прямоугольном треугольнике катет напротив угла 30° равен половине гипотенузы.',
-    formula: '∠внеш = ∠A + ∠B  •  a(30°) = c / 2  •  a + b > c',
-    extraTheory: [
-      { title: 'Острые углы', text: 'Сумма острых углов прямоугольного треугольника равна 90°.' },
-      { title: 'Медиана к гипотенузе', text: 'Медиана, проведённая к гипотенузе, равна её половине: m = c : 2.' },
-      { title: 'Неравенство треугольника', text: 'Сумма любых двух сторон всегда строго больше третьей стороны.' }
-    ],
-    parentTip: 'Теорема о катете против угла 30° — одна из самых частых на контрольных и экзаменах!'
-  },
-  {
-    id: 'g7_geo_poly', grade: 7, section: 'geometry', num: 'Г 7.5',
-    title: 'Многоугольники и построения',
-    shortDesc: 'Четырёхугольники, сумма углов n-угольника, диагонали, построения',
-    labType: 'quad_lab',
-    theory: 'Сумма внутренних углов выпуклого n-угольника равна 180° · (n − 2), а число его диагоналей равно n(n − 3) / 2.',
-    formula: 'S_∠ = 180°(n − 2)  •  D = n(n − 3) / 2',
-    extraTheory: [
-      { title: 'Правильный многоугольник', text: 'Все стороны и все углы равны. Один внутренний угол равен 180°(n − 2) / n.' },
-      { title: 'Параллелограмм и ромб', text: 'У параллелограмма P = 2(a + b). У ромба все 4 стороны равны: P = 4a.' },
-      { title: 'Построения циркулем и линейкой', text: 'Базовые задачи: серединный перпендикуляр, биссектриса угла, треугольник по трём сторонам.' }
-    ],
-    parentTip: 'Помните: четырёхугольник (n=4) всегда делится диагональю на 2 треугольника → сумма углов 2·180° = 360°.'
+    parentTip: 'Любой четырёхугольник диагональ делит на 2 треугольника → сумма углов 2·180° = 360°.'
   }
 ];
 
@@ -1991,7 +1877,7 @@ function generateTask(topicId, numericOnly = false) {
       if (v === 5) {
         const num = randInt(10, 50) * 6 + (Math.random() < 0.5 ? 0 : 3);
         const ok = num % 6 === 0;
-        return { topicId, prompt: `Делится ли число ${num} на 6 без остатка? (Подсказка: проверь 2 и 3)`, answer: ok ? 'Да' : 'Нет', options: ['Да', 'Нет'], hints: ['Число делится на 6, если оно одновременно делится на 2 и на 3.', `Ответ: ${ok ? 'Да' : 'Нет'}.`] };
+        return { topicId, prompt: `Делится ли число ${num} на 6 без остатка?`, answer: ok ? 'Да' : 'Нет', options: ['Да', 'Нет'], hints: ['Число делится на 6, если оно одновременно делится на 2 и на 3.', `Ответ: ${ok ? 'Да' : 'Нет'}.`] };
       }
       if (v === 6) {
         const base = randInt(12, 85);
@@ -2480,36 +2366,12 @@ function generateTask(topicId, numericOnly = false) {
       if (Math.random() < 0.5) return { topicId, prompt: `x^${a} · x^${b} : x^${c} = x^?`, answer: String(a+b-c), hints: [`${a} + ${b} − ${c}.`, `Сложи и вычти показатели.`, `Ответ: ${a+b-c}.`] };
       return { topicId, prompt: `(a^${a})^${b} = a^?`, answer: String(a*b), hints: [`Показатели перемножаются.`, `${a} · ${b}.`, `Ответ: ${a*b}.`] };
     }
-    case 'g7_alg_poly': {
-      const a = randInt(2, 8), b = randInt(2, 7), c = randInt(1, 5);
-      return { topicId, prompt: `${a}x + ${b}x − ${c}x = ?·x`, answer: String(a+b-c), hints: [`${a} + ${b} − ${c}.`, `Считай коэффициенты.`, `Ответ: ${a+b-c}.`] };
-    }
-    case 'g7_alg_fsu': {
-      const a = randInt(15, 45), b = randInt(5, 14);
-      return { topicId, prompt: `${a}² − ${b}² = ?`, answer: String(a*a-b*b), hints: [`(${a}−${b})(${a}+${b}).`, `${a-b} · ${a+b}.`, `Ответ: ${a*a-b*b}.`] };
-    }
-    case 'g7_alg_frac': {
-      const a = randInt(1, 6), x = randInt(a+2, a+12);
-      return { topicId, prompt: `(x² − ${a*a}) / (x − ${a}) при x = ${x}`, answer: String(x+a), hints: [`Сократи (x − ${a}).`, `Останется x + ${a}.`, `Ответ: ${x+a}.`] };
-    }
     case 'g7_alg_eq': {
       const x = randInt(2, 14), a = randInt(4, 9), b = randInt(2, 3), c = (a - b) * x;
       return { topicId, prompt: `${a}x = ${b}x + ${c}   ⇒   x = ?`, answer: String(x), hints: [`(${a}−${b})x = ${c}.`, `${a-b}x = ${c}.`, `Ответ: ${x}.`] };
     }
-    case 'g7_alg_func': {
-      const k = randInt(2, 7), b = randInt(1, 9), x = randInt(1, 6);
-      return { topicId, prompt: `y = ${k}x + ${b},  x = ${x}   ⇒   y = ?`, answer: String(k*x+b), hints: [`${k}·${x} + ${b}.`, `${k*x} + ${b}.`, `Ответ: ${k*x+b}.`] };
-    }
-    case 'g7_alg_sys': {
-      const x = randInt(3, 14), y = randInt(1, x-1);
-      return { topicId, prompt: `{ x + y = ${x+y};  x − y = ${x-y} }   ⇒   x = ?`, answer: String(x), hints: [`Сложи уравнения: 2x = ${2*x}.`, `x = ${2*x} : 2.`, `Ответ: ${x}.`] };
-    }
 
     // ── 7 КЛАСС — ГЕОМЕТРИЯ (чистые числовые расчёты) ──
-    case 'g7_geo_intro': {
-      const a = randInt(25, 150);
-      return { topicId, prompt: `∠1 = ${a}° (смежный с ∠2)   ⇒   ∠2 = ?`, answer: String(180-a), hints: [`180° − ${a}°.`, `Сумма смежных 180°.`, `Ответ: ${180-a}°.`] };
-    }
     case 'g7_geo_par': {
       const a = randInt(35, 145);
       return { topicId, prompt: `a ∥ b, односторонние углы: ${a}° и x°   ⇒   x = ?`, answer: String(180-a), hints: [`180° − ${a}°.`, `Сумма односторонних 180°.`, `Ответ: ${180-a}°.`] };
@@ -2517,14 +2379,6 @@ function generateTask(topicId, numericOnly = false) {
     case 'g7_geo_tri': {
       const s = randInt(4, 15), base = randInt(3, 12);
       return { topicId, prompt: `Равнобедр. △: a = b = ${s}, c = ${base}   ⇒   P = ?`, answer: String(2*s+base), hints: [`2·${s} + ${base}.`, `${2*s} + ${base}.`, `Ответ: ${2*s+base}.`] };
-    }
-    case 'g7_geo_rel': {
-      const leg = randInt(3, 18);
-      return { topicId, prompt: `Прямоуг. △, катет против 30° = ${leg}   ⇒   гипотенуза = ?`, answer: String(2*leg), hints: [`c = 2 · ${leg}.`, `В 2 раза больше катета.`, `Ответ: ${2*leg}.`] };
-    }
-    case 'g7_geo_poly': {
-      const n = randInt(4, 12);
-      return { topicId, prompt: `Выпуклый ${n}-угольник:  S_∠ = 180°·(${n}−2) = ?`, answer: String((n-2)*180), hints: [`${n-2} · 180°.`, `Формула 180°(n−2).`, `Ответ: ${(n-2)*180}°.`] };
     }
 
     default: {
@@ -2784,17 +2638,9 @@ const TOPIC_VISUALS = {
   g7_alg_real:   { Icon: Hash,         bg: 'bg-indigo-100',  fg: 'text-indigo-600' },
   g7_alg_approx: { Icon: Target,       bg: 'bg-purple-100',  fg: 'text-purple-600' },
   g7_alg_expr:   { Icon: Sliders,      bg: 'bg-violet-100',  fg: 'text-violet-600' },
-  g7_alg_poly:   { Icon: Grid,         bg: 'bg-sky-100',     fg: 'text-sky-600' },
-  g7_alg_fsu:    { Icon: Sparkles,     bg: 'bg-amber-100',   fg: 'text-amber-600' },
-  g7_alg_frac:   { Icon: Divide,       bg: 'bg-cyan-100',    fg: 'text-cyan-600' },
   g7_alg_eq:     { Icon: Scale,        bg: 'bg-emerald-100', fg: 'text-emerald-600' },
-  g7_alg_func:   { Icon: BarChart3,    bg: 'bg-blue-100',    fg: 'text-blue-600' },
-  g7_alg_sys:    { Icon: Brain,        bg: 'bg-pink-100',    fg: 'text-pink-600' },
-  g7_geo_intro:  { Icon: Ruler,        bg: 'bg-orange-100',  fg: 'text-orange-600' },
   g7_geo_par:    { Icon: Compass,      bg: 'bg-teal-100',    fg: 'text-teal-600' },
   g7_geo_tri:    { Icon: Triangle,     bg: 'bg-emerald-100', fg: 'text-emerald-600' },
-  g7_geo_rel:    { Icon: Triangle,     bg: 'bg-rose-100',    fg: 'text-rose-600' },
-  g7_geo_poly:   { Icon: Layers,       bg: 'bg-purple-100',  fg: 'text-purple-600' },
 };
 
 function getTodayKey() {
@@ -4290,7 +4136,7 @@ export default function App() {
         userAnswer: directOption !== null ? String(directOption) : userAnswer,
         feedback: {
           ok: false,
-          msg: trapMsg || 'Пока не совсем так. Проверь вычисления или открой подсказку ниже!'
+          msg: trapMsg || 'Пока не совсем так. Проверь вычисления и попробуй ещё раз!'
         }
       });
     }
@@ -4519,10 +4365,10 @@ export default function App() {
             {gradeFilter === 7 && (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                 {[
-                  { id: 'all', label: 'Все (15)', active: 'bg-[#191B1D] text-white' },
-                  { id: 'math', label: 'Математика (3)', active: 'bg-[#00A2FF] text-white' },
-                  { id: 'algebra', label: 'Алгебра (7)', active: 'bg-[#7C3AED] text-white' },
-                  { id: 'geometry', label: 'Геометрия (5)', active: 'bg-[#00B06F] text-white' }
+                  { id: 'all', label: 'Все главы (7)', active: 'bg-[#191B1D] text-white' },
+                  { id: 'math', label: 'Числа (3)', active: 'bg-[#00A2FF] text-white' },
+                  { id: 'algebra', label: 'Алгебра (2)', active: 'bg-[#7C3AED] text-white' },
+                  { id: 'geometry', label: 'Геометрия (2)', active: 'bg-[#00B06F] text-white' }
                 ].map((tab) => (
                   <button
                     key={tab.id}
@@ -4561,7 +4407,7 @@ export default function App() {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wide">
-                          {topic.grade} класс{topic.section === 'math' ? ' • Математика' : topic.section === 'algebra' ? ' • Алгебра' : topic.section === 'geometry' ? ' • Геометрия' : ''} • {topic.num}
+                          {topic.grade} класс{topic.section === 'math' ? ' • Числа' : topic.section === 'algebra' ? ' • Алгебра' : topic.section === 'geometry' ? ' • Геометрия' : ''} • {topic.num}
                         </span>
                         {attempts > 0 && (
                           <span className="text-[11px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-md">
@@ -4598,9 +4444,9 @@ export default function App() {
                       <div className="space-y-2.5">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="px-2.5 py-1 rounded-lg bg-[#00A2FF] text-white text-xs font-black uppercase tracking-wide border-2 border-[#191B1D] shadow-[0_2px_0_#191B1D]">
-                            Математика (Ч. 1)
+                            Числа и действия
                           </span>
-                          <span className="text-xs font-bold text-slate-600">Исследования и открытия, 7 кл., Часть 1 (2026)</span>
+                          <span className="text-xs font-bold text-slate-600">Главы 1–3 • Математика 7 кл., Ч. 1 (2026)</span>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                           {mathTopics.map(renderCard)}
@@ -4611,9 +4457,9 @@ export default function App() {
                       <div className="space-y-2.5">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="px-2.5 py-1 rounded-lg bg-[#7C3AED] text-white text-xs font-black uppercase tracking-wide border-2 border-[#191B1D] shadow-[0_2px_0_#191B1D]">
-                            Алгебра
+                            Алгебра и отношения
                           </span>
-                          <span className="text-xs font-bold text-slate-600">Учебник «Алгебра 7 класс» (2022)</span>
+                          <span className="text-xs font-bold text-slate-600">Главы 4–5 • Математика 7 кл., Ч. 1 (2026)</span>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                           {algTopics.map(renderCard)}
@@ -4624,9 +4470,9 @@ export default function App() {
                       <div className="space-y-2.5">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="px-2.5 py-1 rounded-lg bg-[#00B06F] text-white text-xs font-black uppercase tracking-wide border-2 border-[#191B1D] shadow-[0_2px_0_#191B1D]">
-                            Геометрия
+                            Геометрия и измерения
                           </span>
-                          <span className="text-xs font-bold text-slate-600">Учебник «Геометрия 7 класс» (2022)</span>
+                          <span className="text-xs font-bold text-slate-600">Главы 6–7 • Математика 7 кл., Ч. 1 (2026)</span>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                           {geoTopics.map(renderCard)}
@@ -4682,17 +4528,7 @@ export default function App() {
                     ))}
                   </optgroup>
                   <optgroup label="7 класс — Математика (Ч. 1)">
-                    {TOPICS.filter((t) => t.grade === 7 && t.section === 'math').map((t) => (
-                      <option key={t.id} value={t.id}>{t.num} {t.title}</option>
-                    ))}
-                  </optgroup>
-                  <optgroup label="7 класс — Алгебра">
-                    {TOPICS.filter((t) => t.grade === 7 && t.section === 'algebra').map((t) => (
-                      <option key={t.id} value={t.id}>{t.num} {t.title}</option>
-                    ))}
-                  </optgroup>
-                  <optgroup label="7 класс — Геометрия">
-                    {TOPICS.filter((t) => t.grade === 7 && t.section === 'geometry').map((t) => (
+                    {TOPICS.filter((t) => t.grade === 7).map((t) => (
                       <option key={t.id} value={t.id}>{t.num} {t.title}</option>
                     ))}
                   </optgroup>
@@ -4838,20 +4674,6 @@ export default function App() {
                         }`}
                       >
                         <Edit3 className="w-3.5 h-3.5" /> Черновик
-                      </button>
-                      <button
-                        onClick={() => {
-                          sfx.click();
-                          updateCurrentSlot((prev) => ({
-                            ...prev,
-                            hintLevel: Math.min(task.hints.length, prev.hintLevel + 1)
-                          }));
-                        }}
-                        disabled={hintLevel >= task.hints.length}
-                        className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 disabled:opacity-50 text-amber-800 border border-amber-200 text-xs font-bold flex items-center gap-1"
-                      >
-                        <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
-                        {hintLevel === 0 ? 'Подсказка' : hintLevel < task.hints.length ? `Шаг ${hintLevel + 1}` : 'Все подсказки'}
                       </button>
                       <button
                         onClick={() => {
@@ -5027,19 +4849,6 @@ export default function App() {
                     </div>
                   )}
 
-                  {hintLevel > 0 && (
-                    <div className="mt-4 space-y-2">
-                      {task.hints.slice(0, hintLevel).map((h, i) => (
-                        <div
-                          key={i}
-                          className="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 text-xs sm:text-sm text-amber-950 font-medium flex gap-2"
-                        >
-                          <span className="font-extrabold text-amber-700 shrink-0">Шаг {i + 1}:</span>
-                          <span>{h}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
                 </div>
               </div>
             )}
