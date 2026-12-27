@@ -34,6 +34,23 @@ function normalizeAns(str) {
 
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
+// Тактильный отклик Telegram (HapticFeedback) — мягкая вибрация на iOS/Android
+const haptic = {
+  light: () => {
+    try { (window as any).Telegram?.WebApp?.HapticFeedback?.impactOccurred('light'); } catch {}
+  },
+  medium: () => {
+    try { (window as any).Telegram?.WebApp?.HapticFeedback?.impactOccurred('medium'); } catch {}
+  },
+  success: () => {
+    try { (window as any).Telegram?.WebApp?.HapticFeedback?.notificationOccurred('success'); } catch {}
+  },
+  error: () => {
+    try { (window as any).Telegram?.WebApp?.HapticFeedback?.notificationOccurred('error'); } catch {}
+  },
+};
+
+
 
 // Компонент конфетти на Canvas (работает автономно без внешних CDN-сбоев)
 function ConfettiOverlay({ triggerKey }) {
@@ -47,7 +64,7 @@ function ConfettiOverlay({ triggerKey }) {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
 
-    const colors = ['#00D1B2', '#485FC7', '#3E8ED0', '#48C78E', '#FFE08A', '#F14668'];
+    const colors = ['#0F766E', '#312E81', '#D4AF37', '#0D9488', '#4F46E5', '#BE123C'];
     const particles = Array.from({ length: 85 }, () => ({
       x: canvas.width * (0.25 + Math.random() * 0.5),
       y: canvas.height * 0.45,
@@ -2380,7 +2397,7 @@ function generateTask(topicId, numericOnly = false) {
 function ScratchpadDrawer({ isOpen, onClose }) {
   const canvasRef = useRef(null);
   const isDrawingRef = useRef(false);
-  const [penColor, setPenColor] = useState('#1E293B'); // тёмно-синий/чёрный, синий, красный, ластик
+  const [penColor, setPenColor] = useState('#1E293B');
   const [isEraser, setIsEraser] = useState(false);
 
   // Инициализация размеров canvas с учётом Retina/DPR и сетки в клетку
@@ -2391,7 +2408,7 @@ function ScratchpadDrawer({ isOpen, onClose }) {
     const rect = canvas.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
     canvas.width = Math.max(300, rect.width) * dpr;
-    canvas.height = 220 * dpr;
+    canvas.height = 240 * dpr;
     const ctx = canvas.getContext('2d');
     ctx.scale(dpr, dpr);
     ctx.lineCap = 'round';
@@ -2444,6 +2461,7 @@ function ScratchpadDrawer({ isOpen, onClose }) {
 
   const clearCanvas = () => {
     sfx.click();
+    haptic.light();
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -2453,79 +2471,87 @@ function ScratchpadDrawer({ isOpen, onClose }) {
   if (!isOpen) return null;
 
   return (
-    <div className="mt-4 rounded-xl border border-[#DBDBDB] bg-[#FAF9F5] p-3.5 sm:p-4 shadow-[0_3px_0_#232527]">
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-        <div className="flex items-center gap-2 text-indigo-900 font-bold text-sm">
-          <Edit3 className="w-4 h-4 text-indigo-600" />
-          Черновик в клетку (считай в столбик прямо здесь)
-        </div>
-
-        {/* Выбор цвета ручки и ластик */}
-        <div className="flex items-center gap-1.5 flex-wrap">
-          {[
-            { color: '#1E293B', label: 'Чёрная' },
-            { color: '#2563EB', label: 'Синяя' },
-            { color: '#DC2626', label: 'Красная' }
-          ].map((p) => (
-            <button
-              key={p.color}
-              type="button"
-              onClick={() => { sfx.click(); setIsEraser(false); setPenColor(p.color); }}
-              className={`w-6 h-6 rounded-full border-2 transition ${
-                !isEraser && penColor === p.color ? 'scale-110 border-amber-400 shadow' : 'border-white'
-              }`}
-              style={{ backgroundColor: p.color }}
-              title={`${p.label} ручка`}
-            />
-          ))}
-
-          <button
-            type="button"
-            onClick={() => { sfx.click(); setIsEraser(!isEraser); }}
-            className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
-              isEraser ? 'bg-amber-400 text-slate-900 border-amber-500' : 'bg-white text-slate-700 border-slate-200'
-            }`}
-          >
-            Ластик
-          </button>
-
-          <button
-            type="button"
-            onClick={clearCanvas}
-            className="text-xs px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 font-semibold"
-          >
-            Очистить
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className="text-xs px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-bold"
-          >
-            Свернуть
-          </button>
-        </div>
-      </div>
-
-      {/* Интерактивный Canvas в клетку */}
+    <div className="fixed inset-0 z-50 flex items-end justify-center logikum-fade-in">
       <div
-        style={{
-          backgroundImage:
-            'linear-gradient(to right, rgba(99, 102, 241, 0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(99, 102, 241, 0.16) 1px, transparent 1px)',
-          backgroundSize: '20px 20px'
-        }}
-        className="w-full h-[220px] rounded-xl border border-indigo-200 bg-white overflow-hidden touch-none cursor-crosshair"
+        className="absolute inset-0 bg-slate-900/35 backdrop-blur-[2px]"
+        onClick={() => { sfx.click(); haptic.light(); onClose(); }}
+      />
+      <div
+        className="relative w-full max-w-3xl bg-white rounded-t-3xl border-t border-x border-slate-200 shadow-2xl p-4 sm:p-5 logikum-sheet-up"
+        style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }}
       >
-        <canvas
-          ref={canvasRef}
-          onMouseDown={startDraw}
-          onMouseMove={draw}
-          onMouseUp={endDraw}
-          onMouseLeave={endDraw}
-          onTouchStart={startDraw}
-          onTouchMove={draw}
-          onTouchEnd={endDraw}
-          className="w-full h-full block"
-        />
+        <div className="w-12 h-1.5 rounded-full bg-slate-200 mx-auto mb-3" />
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div className="flex items-center gap-2 text-slate-900 font-bold text-sm">
+            <Edit3 className="w-4 h-4 text-indigo-600" />
+            Черновик в клетку
+          </div>
+
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {[
+              { color: '#1E293B', label: 'Чёрная' },
+              { color: '#2563EB', label: 'Синяя' },
+              { color: '#DC2626', label: 'Красная' }
+            ].map((p) => (
+              <button
+                key={p.color}
+                type="button"
+                onClick={() => { sfx.click(); haptic.light(); setIsEraser(false); setPenColor(p.color); }}
+                className={`w-6 h-6 rounded-full border-2 transition ${
+                  !isEraser && penColor === p.color ? 'scale-110 border-indigo-500 shadow-sm' : 'border-white shadow-sm'
+                }`}
+                style={{ backgroundColor: p.color }}
+                title={`${p.label} ручка`}
+              />
+            ))}
+
+            <button
+              type="button"
+              onClick={() => { sfx.click(); haptic.light(); setIsEraser(!isEraser); }}
+              className={`px-2.5 py-1 rounded-xl text-xs font-semibold border transition ${
+                isEraser ? 'bg-amber-400 text-slate-900 border-amber-500' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+              }`}
+            >
+              Ластик
+            </button>
+
+            <button
+              type="button"
+              onClick={clearCanvas}
+              className="text-xs px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-100 font-semibold transition"
+            >
+              Очистить
+            </button>
+            <button
+              type="button"
+              onClick={() => { sfx.click(); haptic.light(); onClose(); }}
+              className="text-xs px-3 py-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition"
+            >
+              Готово
+            </button>
+          </div>
+        </div>
+
+        <div
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, rgba(99, 102, 241, 0.14) 1px, transparent 1px), linear-gradient(to bottom, rgba(99, 102, 241, 0.14) 1px, transparent 1px)',
+            backgroundSize: '20px 20px'
+          }}
+          className="w-full h-[240px] rounded-2xl border border-indigo-200/80 bg-[#FAF9F5] overflow-hidden touch-none cursor-crosshair shadow-inner"
+        >
+          <canvas
+            ref={canvasRef}
+            onMouseDown={startDraw}
+            onMouseMove={draw}
+            onMouseUp={endDraw}
+            onMouseLeave={endDraw}
+            onTouchStart={startDraw}
+            onTouchMove={draw}
+            onTouchEnd={endDraw}
+            className="w-full h-full block"
+          />
+        </div>
       </div>
     </div>
   );
@@ -3607,6 +3633,7 @@ export default function App() {
   const [soundOn, setSoundOn] = useState(true);
   const [confettiKey, setConfettiKey] = useState(0);
   const [showMemo, setShowMemo] = useState(false);
+  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
 
   // Настройки автоматического сброса статистики ('never' | 'daily' | 'time')
   const [resetSettings, setResetSettings] = useState(() => {
@@ -4031,9 +4058,11 @@ export default function App() {
 
       if (earnedNewStar) {
         sfx.levelUp();
+        haptic.success();
         setConfettiKey((k) => k + 1);
       } else {
         sfx.success();
+        haptic.success();
       }
 
       setProgress((prev) => {
@@ -4073,6 +4102,7 @@ export default function App() {
       });
     } else {
       sfx.error();
+      haptic.error();
       const trapMsg = task.commonTraps?.[normUser];
       setProgress((prev) => {
         const st = prev.topicStats[task.topicId] || { solved: 0, errors: 0 };
@@ -4144,30 +4174,87 @@ export default function App() {
     <div className="min-h-screen bulma-page font-sans selection:bg-[#00D1B2]/25">
       <style>{`
         .bulma-page {
-          background-color: #F5F7FA;
-          color: #363636;
+          background:
+            radial-gradient(900px 520px at 8% -4%, rgba(79, 70, 229, 0.055), transparent 60%),
+            radial-gradient(760px 460px at 95% 4%, rgba(15, 118, 110, 0.055), transparent 58%),
+            linear-gradient(180deg, #FAFAFC 0%, #F4F5F8 55%, #EFF1F6 100%);
+          color: #0F172A;
+          -webkit-font-smoothing: antialiased;
+          -moz-osx-font-smoothing: grayscale;
+          font-variant-numeric: tabular-nums;
+          padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+        .bulma-page ::selection {
+          background: rgba(49, 46, 129, 0.14);
+          color: #0F172A;
+        }
+        .bulma-page h1, .bulma-page h2, .bulma-page h3 {
+          letter-spacing: -0.025em;
         }
         .bulma-navbar {
-          background-color: #FFFFFF;
-          border-bottom: 1px solid #E5E7EB;
-          box-shadow: 0 2px 6px rgba(10, 10, 10, 0.04);
+          background-color: rgba(255, 255, 255, 0.78);
+          backdrop-filter: blur(20px) saturate(180%);
+          -webkit-backdrop-filter: blur(20px) saturate(180%);
+          border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+          box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 8px 30px -14px rgba(15, 23, 42, 0.09);
+          padding-top: env(safe-area-inset-top, 0px);
         }
         .bulma-box {
-          background-color: #FFFFFF;
-          border: 1px solid #E5E7EB;
-          box-shadow: 0 0.5em 1em -0.125em rgba(10, 10, 10, 0.07), 0 0px 0 1px rgba(10, 10, 10, 0.02);
+          background: linear-gradient(180deg, #FFFFFF 0%, #FCFCFE 100%);
+          border: 1px solid rgba(15, 23, 42, 0.07);
+          box-shadow:
+            0 1px 0 rgba(255, 255, 255, 0.95) inset,
+            0 1px 2px rgba(15, 23, 42, 0.03),
+            0 12px 32px -12px rgba(15, 23, 42, 0.08),
+            0 24px 48px -28px rgba(49, 46, 129, 0.06);
+          transition: box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease;
         }
         .bulma-box-sm {
-          background-color: #FFFFFF;
-          border: 1px solid #E5E7EB;
-          box-shadow: 0 2px 6px rgba(10, 10, 10, 0.05);
+          background: linear-gradient(180deg, #FFFFFF 0%, #FCFDFE 100%);
+          border: 1px solid rgba(15, 23, 42, 0.065);
+          box-shadow:
+            0 1px 0 rgba(255, 255, 255, 0.95) inset,
+            0 1px 2px rgba(15, 23, 42, 0.025),
+            0 8px 20px -10px rgba(15, 23, 42, 0.07);
+          transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease;
+        }
+        .bulma-box-sm:hover {
+          border-color: rgba(15, 23, 42, 0.12);
+          box-shadow:
+            0 1px 0 rgba(255, 255, 255, 1) inset,
+            0 4px 10px -4px rgba(15, 23, 42, 0.06),
+            0 14px 28px -12px rgba(15, 23, 42, 0.10);
         }
         .bulma-btn {
-          transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+          letter-spacing: -0.005em;
+          transition:
+            background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+            border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+            color 0.2s ease,
+            box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+            transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
         }
-        .bulma-btn:active {
-          transform: translateY(1px);
+        .bulma-btn:hover:not(:disabled) {
+          transform: translateY(-1px);
         }
+        .bulma-btn:active:not(:disabled) {
+          transform: translateY(0) scale(0.975);
+        }
+        @keyframes logikumFadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+        @keyframes logikumSheetUp {
+          from { transform: translateY(24px); opacity: 0; }
+          to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes logikumPopIn {
+          from { transform: scale(0.96) translateY(4px); opacity: 0; }
+          to { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        .logikum-fade-in { animation: logikumFadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
+        .logikum-sheet-up { animation: logikumSheetUp 0.32s cubic-bezier(0.16, 1, 0.3, 1); }
+        .logikum-pop-in { animation: logikumPopIn 0.26s cubic-bezier(0.16, 1, 0.3, 1); }
       `}</style>
       <ConfettiOverlay triggerKey={confettiKey} />
 
@@ -4640,7 +4727,7 @@ export default function App() {
                           <button
                             key={opt}
                             onClick={() => handleCheckAnswer(opt)}
-                            className="bulma-btn py-3 px-4 rounded-lg border border-[#DBDBDB] shadow-[0_3px_0_#232527] hover:border-[#485FC7] bg-slate-50 hover:bg-sky-50 font-bold text-base text-[#363636] transition"
+                            className="bulma-btn py-3 px-4 rounded-lg border border-[#DBDBDB] shadow-sm hover:shadow-md hover:border-[#485FC7] bg-slate-50 hover:bg-sky-50 font-bold text-base text-[#363636] transition"
                           >
                             {opt}
                           </button>
@@ -4649,7 +4736,7 @@ export default function App() {
                       {feedback?.ok && (
                         <button
                           onClick={nextTask}
-                          className="bulma-btn w-full py-3 rounded-lg bg-[#00B06F] hover:bg-[#009A60] border-2 border-[#191B1D] shadow-[0_4px_0_#006B43] text-white font-semibold text-sm flex items-center justify-center gap-2 transition"
+                          className="bulma-btn w-full py-3 rounded-lg bg-[#00B06F] hover:bg-[#009A60] border border-emerald-600/20 shadow-[0_6px_16px_-6px_rgba(0,176,111,0.55)] text-white font-semibold text-sm flex items-center justify-center gap-2 transition"
                         >
                           Дальше <ArrowRight className="w-4 h-4" />
                         </button>
@@ -4680,7 +4767,7 @@ export default function App() {
                       </div>
                       <button
                         type="submit"
-                        className="bulma-btn px-6 py-3 rounded-lg bg-[#00B06F] hover:bg-[#009A60] border-2 border-[#191B1D] shadow-[0_4px_0_#006B43] text-white font-semibold text-sm sm:text-base transition flex items-center justify-center gap-2"
+                        className="bulma-btn px-6 py-3 rounded-lg bg-[#00B06F] hover:bg-[#009A60] border border-emerald-600/20 shadow-[0_6px_16px_-6px_rgba(0,176,111,0.55)] text-white font-semibold text-sm sm:text-base transition flex items-center justify-center gap-2"
                       >
                         {feedback?.ok ? (
                           <>Дальше <ArrowRight className="w-4 h-4" /></>
@@ -4954,27 +5041,8 @@ export default function App() {
                   <button
                     onClick={() => {
                       sfx.click();
-                      if (window.confirm('Сбросить всю статистику занятий?')) {
-                        const nowTs = Date.now();
-                        const nextMeta = { updatedAt: nowTs, lastResetAt: nowTs };
-                        syncMetaRef.current = nextMeta;
-                        writeLocalMeta(nextMeta);
-                        setProgress(DEFAULT_PROGRESS);
-                        setActiveTasks({});
-                        setLastSession(null);
-                        localStorage.removeItem(PROGRESS_KEY);
-                        localStorage.removeItem(ACTIVE_TASKS_KEY);
-                        localStorage.removeItem(LAST_SESSION_KEY);
-                        if (getTelegramCloudStorage()) {
-                          flushCloudSnapshot({
-                            progress: DEFAULT_PROGRESS,
-                            activeTasks: {},
-                            lastSession: null,
-                            resetSettings,
-                            meta: nextMeta,
-                          });
-                        }
-                      }
+                      haptic.medium();
+                      setConfirmResetOpen(true);
                     }}
                     className="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1"
                   >
@@ -4988,6 +5056,64 @@ export default function App() {
       </main>
 
       <ScratchpadDrawer isOpen={scratchOpen} onClose={() => updateCurrentSlot({ scratchOpen: false })} />
+      {confirmResetOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 logikum-fade-in">
+          <div
+            className="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]"
+            onClick={() => { sfx.click(); haptic.light(); setConfirmResetOpen(false); }}
+          />
+          <div className="relative w-full max-w-sm bg-white rounded-3xl border border-slate-200 shadow-2xl p-6 space-y-4 logikum-pop-in">
+            <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+              <Trash2 className="w-6 h-6" />
+            </div>
+            <div className="text-center space-y-1">
+              <h3 className="text-lg font-extrabold text-slate-900">Сбросить статистику?</h3>
+              <p className="text-xs sm:text-sm text-slate-500">
+                Все решённые задачи, серия и звёзды в главах будут удалены. Это действие нельзя отменить.
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => { sfx.click(); haptic.light(); setConfirmResetOpen(false); }}
+                className="bulma-btn py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm"
+              >
+                Отмена
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  sfx.error();
+                  haptic.medium();
+                  const nowTs = Date.now();
+                  const nextMeta = { updatedAt: nowTs, lastResetAt: nowTs };
+                  syncMetaRef.current = nextMeta;
+                  writeLocalMeta(nextMeta);
+                  setProgress(DEFAULT_PROGRESS);
+                  setActiveTasks({});
+                  setLastSession(null);
+                  localStorage.removeItem(PROGRESS_KEY);
+                  localStorage.removeItem(ACTIVE_TASKS_KEY);
+                  localStorage.removeItem(LAST_SESSION_KEY);
+                  if (getTelegramCloudStorage()) {
+                    flushCloudSnapshot({
+                      progress: DEFAULT_PROGRESS,
+                      activeTasks: {},
+                      lastSession: null,
+                      resetSettings,
+                      meta: nextMeta,
+                    });
+                  }
+                  setConfirmResetOpen(false);
+                }}
+                className="bulma-btn py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-sm"
+              >
+                Сбросить
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
