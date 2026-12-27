@@ -1551,6 +1551,285 @@ function LabUnitsAndRatio({ mode = 'units' }) {
 }
 
 // Диспетчер лабораторий для любой главы
+
+// --- НОВАЯ ЛАБ (6 кл): Круг и окружность (C = 2πr, S = πr²) ---
+function LabCircle() {
+  const [r, setR] = useState(5);
+  const [mode, setMode] = useState('full'); // 'full' | 'semi' | 'quarter'
+  const pi = 3.14;
+  const C = +(2 * pi * r).toFixed(2);
+  const S = +(pi * r * r).toFixed(2);
+  const area = mode === 'full' ? S : mode === 'semi' ? +(S / 2).toFixed(2) : +(S / 4).toFixed(2);
+  const perim = mode === 'full' ? C : mode === 'semi' ? +(C / 2 + 2 * r).toFixed(2) : +(C / 4 + 2 * r).toFixed(2);
+  const px = 22 + r * 6;
+
+  return (
+    <div className="bg-white/95 rounded-2xl p-4 sm:p-5 border border-sky-200 shadow-sm space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center">
+            <PieChart className="w-4 h-4" />
+          </div>
+          <h4 className="font-extrabold text-slate-900 text-sm">Лаборатория: Круг и окружность (π ≈ 3,14)</h4>
+        </div>
+        <div className="inline-flex bg-slate-100 p-0.5 rounded-lg text-xs font-bold">
+          {[['full', 'Круг'], ['semi', '½ круга'], ['quarter', '¼ круга']].map(([id, label]) => (
+            <button
+              key={id}
+              onClick={() => { sfx.click(); setMode(id); }}
+              className={`px-2.5 py-1 rounded-md transition ${mode === id ? 'bg-white text-sky-700 shadow-sm' : 'text-slate-600'}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+        <div className="flex justify-center bg-sky-50/70 rounded-xl p-3 border border-sky-100">
+          <svg viewBox="0 0 220 200" className="w-48 h-44">
+            {mode === 'full' && (
+              <circle cx="110" cy="100" r={px} fill="#bae6fd" stroke="#0284c7" strokeWidth="3" />
+            )}
+            {mode === 'semi' && (
+              <path
+                d={`M ${110 - px} 115 A ${px} ${px} 0 0 1 ${110 + px} 115 Z`}
+                fill="#bae6fd" stroke="#0284c7" strokeWidth="3"
+              />
+            )}
+            {mode === 'quarter' && (
+              <path
+                d={`M 60 155 L ${60 + px} 155 A ${px} ${px} 0 0 0 60 ${155 - px} Z`}
+                fill="#bae6fd" stroke="#0284c7" strokeWidth="3"
+              />
+            )}
+            {mode !== 'quarter' ? (
+              <>
+                <line x1="110" y1={mode === 'full' ? 100 : 115} x2={110 + px} y2={mode === 'full' ? 100 : 115} stroke="#e11d48" strokeWidth="2.5" strokeDasharray="5 3" />
+                <circle cx="110" cy={mode === 'full' ? 100 : 115} r="3.5" fill="#e11d48" />
+                <text x={110 + px / 2} y={(mode === 'full' ? 100 : 115) - 6} textAnchor="middle" className="text-[11px] font-bold fill-rose-600">r = {r}</text>
+              </>
+            ) : (
+              <>
+                <text x={60 + px / 2} y={170} textAnchor="middle" className="text-[11px] font-bold fill-rose-600">r = {r}</text>
+              </>
+            )}
+          </svg>
+        </div>
+
+        <div className="space-y-3">
+          <div>
+            <label className="flex justify-between text-xs font-bold text-slate-700 mb-1">
+              <span>Радиус r</span>
+              <span className="text-sky-700">{r} см (диаметр d = {2 * r} см)</span>
+            </label>
+            <input type="range" min="1" max="10" value={r} onChange={(e) => setR(Number(e.target.value))} className="w-full accent-sky-600" />
+          </div>
+          <div className="grid grid-cols-2 gap-2 text-center">
+            <div className="bg-sky-50 border border-sky-200 rounded-xl p-2.5">
+              <div className="text-[10px] font-bold text-sky-700 uppercase">{mode === 'full' ? 'Длина C' : 'Периметр P'}</div>
+              <div className="text-lg font-black text-slate-900">{String(perim).replace('.', ',')} см</div>
+            </div>
+            <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
+              <div className="text-[10px] font-bold text-emerald-700 uppercase">Площадь S</div>
+              <div className="text-lg font-black text-slate-900">{String(area).replace('.', ',')} см²</div>
+            </div>
+          </div>
+          <p className="text-[11px] text-slate-600 font-semibold leading-snug">
+            {mode === 'full' && `C = 2 · 3,14 · ${r} = ${String(C).replace('.', ',')} см; S = 3,14 · ${r}² = ${String(S).replace('.', ',')} см².`}
+            {mode === 'semi' && `Половина окружности + диаметр: ${String(+(C/2).toFixed(2)).replace('.', ',')} + ${2*r} = ${String(perim).replace('.', ',')} см.`}
+            {mode === 'quarter' && `Четверть окружности + 2 радиуса: ${String(+(C/4).toFixed(2)).replace('.', ',')} + ${2*r} = ${String(perim).replace('.', ',')} см.`}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// --- НОВАЯ ЛАБ (7 кл. Алгебра): Числовая ось и целые числа ---
+function LabNumberLine() {
+  const [a, setA] = useState(-3);
+  const [b, setB] = useState(5);
+  const res = a + b;
+  const toX = (v) => 110 + Math.max(-10, Math.min(10, v)) * 10;
+
+  return (
+    <div className="bg-white/95 rounded-2xl p-4 sm:p-5 border border-violet-200 shadow-sm space-y-4">
+      <div className="flex items-center gap-2">
+        <div className="w-8 h-8 rounded-lg bg-violet-100 text-violet-600 flex items-center justify-center">
+          <Scale className="w-4 h-4" />
+        </div>
+        <h4 className="font-extrabold text-slate-900 text-sm">Лаборатория: Числовая ось (сложение целых чисел)</h4>
+      </div>
+
+      <div className="bg-slate-50 rounded-xl p-3 border border-slate-200">
+        <svg viewBox="0 0 220 68" className="w-full h-24">
+          <line x1="6" y1="42" x2="214" y2="42" stroke="#334155" strokeWidth="2" />
+          {Array.from({ length: 21 }, (_, idx) => idx - 10).map((n) => (
+            <g key={n}>
+              <line x1={toX(n)} y1="38" x2={toX(n)} y2="46" stroke={n === 0 ? '#0f172a' : '#94a3b8'} strokeWidth={n === 0 ? 2 : 1} />
+              {n % 2 === 0 && (
+                <text x={toX(n)} y="57" textAnchor="middle" className="text-[7px] font-bold fill-slate-600">{n}</text>
+              )}
+            </g>
+          ))}
+          <path
+            d={`M ${toX(a)} 42 Q ${(toX(a) + toX(res)) / 2} ${b >= 0 ? 10 : 18} ${toX(res)} 42`}
+            fill="none" stroke={b >= 0 ? '#16a34a' : '#e11d48'} strokeWidth="2.5" strokeDasharray="4 2"
+          />
+          <circle cx={toX(a)} cy="42" r="4" fill="#2563eb" />
+          <circle cx={toX(res)} cy="42" r="4.5" fill={b >= 0 ? '#16a34a' : '#e11d48'} />
+        </svg>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label className="flex justify-between text-xs font-bold text-slate-700 mb-1">
+            <span>Старт (a)</span><span className="text-blue-600">{a}</span>
+          </label>
+          <input type="range" min="-8" max="8" value={a} onChange={(e) => setA(Number(e.target.value))} className="w-full accent-blue-600" />
+        </div>
+        <div>
+          <label className="flex justify-between text-xs font-bold text-slate-700 mb-1">
+            <span>Сдвиг (b)</span><span className={b >= 0 ? 'text-emerald-600' : 'text-rose-600'}>{b >= 0 ? `+${b}` : b}</span>
+          </label>
+          <input type="range" min="-6" max="6" value={b} onChange={(e) => setB(Number(e.target.value))} className="w-full accent-violet-600" />
+        </div>
+      </div>
+
+      <div className="text-center bg-violet-50 border border-violet-200 rounded-xl p-2.5 font-black text-slate-900 text-base">
+        ({a}) {b >= 0 ? `+ ${b}` : `− ${Math.abs(b)}`} = <span className="text-violet-700">{res}</span>
+        <span className="block text-[11px] font-semibold text-slate-600 mt-0.5">|a| = {Math.abs(a)}, |b| = {Math.abs(b)}</span>
+      </div>
+    </div>
+  );
+}
+
+// --- НОВАЯ ЛАБ (7 кл. Алгебра): График линейной функции y = kx + b ---
+function LabLinearFunc() {
+  const [k, setK] = useState(1);
+  const [b, setB] = useState(2);
+  const toX = (x) => 100 + x * 16;
+  const toY = (y) => 100 - y * 16;
+  const x1 = -6, x2 = 6;
+  const y1 = k * x1 + b;
+  const y2 = k * x2 + b;
+  const xInt = k !== 0 ? +(-b / k).toFixed(2) : null;
+
+  return (
+    <div className="bg-white/95 rounded-2xl p-4 sm:p-5 border border-indigo-200 shadow-sm space-y-4">
+      <div className="flex items-center gap-2">
+        <div className="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center">
+          <BarChart3 className="w-4 h-4" />
+        </div>
+        <h4 className="font-extrabold text-slate-900 text-sm">Лаборатория: Линейная функция y = kx + b</h4>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+        <div className="flex justify-center bg-slate-50 rounded-xl p-2 border border-slate-200">
+          <svg viewBox="0 0 200 200" className="w-48 h-48">
+            {[-5, -4, -3, -2, -1, 1, 2, 3, 4, 5].map((n) => (
+              <g key={n}>
+                <line x1={toX(n)} y1="10" x2={toX(n)} y2="190" stroke="#e2e8f0" strokeWidth="1" />
+                <line x1="10" y1={toY(n)} x2="190" y2={toY(n)} stroke="#e2e8f0" strokeWidth="1" />
+              </g>
+            ))}
+            <line x1="10" y1="100" x2="190" y2="100" stroke="#475569" strokeWidth="1.5" />
+            <line x1="100" y1="10" x2="100" y2="190" stroke="#475569" strokeWidth="1.5" />
+            <line x1={toX(x1)} y1={toY(y1)} x2={toX(x2)} y2={toY(y2)} stroke="#4f46e5" strokeWidth="3" />
+            <circle cx={toX(0)} cy={toY(b)} r="4" fill="#e11d48" />
+            {xInt !== null && Math.abs(xInt) <= 5.5 && (
+              <circle cx={toX(xInt)} cy={toY(0)} r="4" fill="#059669" />
+            )}
+            <text x="186" y="96" className="text-[8px] font-bold fill-slate-600">x</text>
+            <text x="104" y="16" className="text-[8px] font-bold fill-slate-600">y</text>
+          </svg>
+        </div>
+
+        <div className="space-y-3">
+          <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-2.5 text-center font-black text-indigo-800 text-lg">
+            y = {k === 1 ? 'x' : k === -1 ? '−x' : k === 0 ? '' : `${k}x`} {k === 0 ? b : b > 0 ? `+ ${b}` : b < 0 ? `− ${Math.abs(b)}` : ''}
+          </div>
+          <div>
+            <label className="flex justify-between text-xs font-bold text-slate-700 mb-1">
+              <span>Наклон (k)</span><span className="text-indigo-600">{k}</span>
+            </label>
+            <input type="range" min="-3" max="3" step="0.5" value={k} onChange={(e) => setK(Number(e.target.value))} className="w-full accent-indigo-600" />
+          </div>
+          <div>
+            <label className="flex justify-between text-xs font-bold text-slate-700 mb-1">
+              <span>Сдвиг по Oy (b)</span><span className="text-rose-600">{b}</span>
+            </label>
+            <input type="range" min="-4" max="4" step="1" value={b} onChange={(e) => setB(Number(e.target.value))} className="w-full accent-rose-600" />
+          </div>
+          <div className="text-[11px] font-bold text-slate-600 space-y-0.5">
+            <div>Пересечение с Oy: <span className="text-rose-600">(0; {b})</span></div>
+            <div>Пересечение с Ox: <span className="text-emerald-600">{xInt !== null ? `(${String(xInt).replace('.', ',')}; 0)` : 'нет (параллельна Ox)'}</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// --- НОВАЯ ЛАБ (7 кл. Геометрия): Параллельные прямые и секущая ---
+function LabParallelAngles() {
+  const [angle, setAngle] = useState(60);
+  const supp = 180 - angle;
+  const rad = (angle * Math.PI) / 180;
+  const dx = Math.cos(rad) * 85;
+  const dy = Math.sin(rad) * 85;
+
+  return (
+    <div className="bg-white/95 rounded-2xl p-4 sm:p-5 border border-teal-200 shadow-sm space-y-4">
+      <div className="flex items-center gap-2">
+        <div className="w-8 h-8 rounded-lg bg-teal-100 text-teal-600 flex items-center justify-center">
+          <Compass className="w-4 h-4" />
+        </div>
+        <h4 className="font-extrabold text-slate-900 text-sm">Лаборатория: Параллельные прямые и секущая</h4>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+        <div className="flex justify-center bg-teal-50/50 rounded-xl p-2 border border-teal-100">
+          <svg viewBox="0 0 220 140" className="w-full max-w-[240px] h-32">
+            <line x1="15" y1="45" x2="205" y2="45" stroke="#0f766e" strokeWidth="3" />
+            <line x1="15" y1="95" x2="205" y2="95" stroke="#0f766e" strokeWidth="3" />
+            <line x1={110 - dx} y1={70 + dy} x2={110 + dx} y2={70 - dy} stroke="#e11d48" strokeWidth="2.5" />
+            <text x="19" y="38" className="text-[9px] font-bold fill-teal-800">a</text>
+            <text x="19" y="88" className="text-[9px] font-bold fill-teal-800">b (a ∥ b)</text>
+            <text x="122" y="38" className="text-[9px] font-black fill-rose-600">{angle}°</text>
+            <text x="95" y="38" className="text-[9px] font-black fill-amber-600">{supp}°</text>
+            <text x="108" y="88" className="text-[9px] font-black fill-rose-600">{angle}°</text>
+            <text x="81" y="88" className="text-[9px] font-black fill-amber-600">{supp}°</text>
+          </svg>
+        </div>
+
+        <div className="space-y-3">
+          <div>
+            <label className="flex justify-between text-xs font-bold text-slate-700 mb-1">
+              <span>Угол наклона секущей</span><span className="text-rose-600">{angle}°</span>
+            </label>
+            <input type="range" min="30" max="150" value={angle} onChange={(e) => setAngle(Number(e.target.value))} className="w-full accent-teal-600" />
+          </div>
+          <div className="grid grid-cols-2 gap-2 text-center">
+            <div className="bg-rose-50 border border-rose-200 rounded-xl p-2">
+              <div className="text-[10px] font-bold text-rose-700 uppercase">Острый / соответств.</div>
+              <div className="text-lg font-black text-rose-700">{angle}°</div>
+            </div>
+            <div className="bg-amber-50 border border-amber-200 rounded-xl p-2">
+              <div className="text-[10px] font-bold text-amber-700 uppercase">Смежный / односторон.</div>
+              <div className="text-lg font-black text-amber-700">{supp}°</div>
+            </div>
+          </div>
+          <p className="text-[11px] font-semibold text-slate-600">
+            Сумма односторонних углов всегда: {angle}° + {supp}° = 180°.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function TopicLabRenderer({ topic }) {
   if (!topic) return null;
   switch (topic.labType) {
@@ -1592,6 +1871,14 @@ export function TopicLabRenderer({ topic }) {
       return <LabAnglesProtractor mode="tri" />;
     case 'quad_lab':
       return <LabAnglesProtractor mode="quad" />;
+    case 'circle_lab':
+      return <LabCircle />;
+    case 'number_line_lab':
+      return <LabNumberLine />;
+    case 'linear_func_lab':
+      return <LabLinearFunc />;
+    case 'parallel_angles_lab':
+      return <LabParallelAngles />;
     default:
       return <LabPlaceAndRound />;
   }
