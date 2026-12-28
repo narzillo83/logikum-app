@@ -5,7 +5,7 @@ import {
   ChevronLeft, Star, Zap, Target, BarChart3, RefreshCw,
   Edit3, Check, AlertCircle, Layers, Scale, Car, PieChart, Ruler,
   Triangle, Box, Percent, Clock, Divide, Plus, Brain, ShieldCheck, Trash2, Search, Puzzle, GraduationCap, ShoppingBag, Wrench, Undo2, AlertTriangle,
-  Hash, Cloud, HardDrive, Flame
+  Hash, Cloud, HardDrive, Flame, Redo2, X
 } from 'lucide-react';
 import { fmtNum, randInt, sfx } from './labs/helpers';
 import { TopicLabRenderer } from './labs';
@@ -2394,163 +2394,404 @@ function generateTask(topicId, numericOnly = false) {
 }
 
 
-function ScratchpadDrawer({ isOpen, onClose }) {
-  const canvasRef = useRef(null);
+function ScratchpadDrawer({ isOpen, onClose, taskKey }) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const isDrawingRef = useRef(false);
-  const [penColor, setPenColor] = useState('#1E293B');
-  const [isEraser, setIsEraser] = useState(false);
+  const activeStrokeRef = useRef<any>(null);
+  const strokesRef = useRef<any[]>([]);
+  const redoStackRef = useRef<any[]>([]);
+  const lastClearedRef = useRef<any[] | null>(null);
+  const resizeStartRef = useRef<{ y: number; h: number } | null>(null);
 
-  // Инициализация размеров canvas с учётом Retina/DPR и сетки в клетку
-  useEffect(() => {
-    if (!isOpen) return;
+  const [penColor, setPenColor] = useState('#1E293B');
+  const [penSize, setPenSize] = useState(2.5);
+  const [isEraser, setIsEraser] = useState(false);
+  const [height, setHeight] = useState(280);
+  const [showGrid, setShowGrid] = useState(true);
+  const [canUndo, setCanUndo] = useState(false);
+  const [canRedo, setCanRedo] = useState(false);
+
+  const syncHistoryFlags = () => {
+    setCanUndo(strokesRef.current.length > 0 || Boolean(lastClearedRef.current?.length));
+    setCanRedo(redoStackRef.current.length > 0);
+  };
+
+  const redrawAll = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
     const rect = canvas.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
-    canvas.width = Math.max(300, rect.width) * dpr;
-    canvas.height = 240 * dpr;
-    const ctx = canvas.getContext('2d');
-    ctx.scale(dpr, dpr);
+    const targetW = Math.max(280, Math.round(rect.width)) * dpr;
+    const targetH = Math.max(160, Math.round(height)) * dpr;
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, rect.width, height);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-  }, [isOpen]);
 
-  const getCoords = (e) => {
+    for (const stroke of strokesRef.current) {
+      if (!stroke.points || stroke.points.length === 0) continue;
+      ctx.globalCompositeOperation = stroke.isEraser ? 'destination-out' : 'source-over';
+      ctx.strokeStyle = stroke.color;
+      ctx.fillStyle = stroke.color;
+      ctx.lineWidth = stroke.width;
+
+      if (stroke.points.length === 1) {
+        const pt = stroke.points[0];
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, stroke.width / 2, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(stroke.points[0].x, stroke.points[0].y);
+        for (let i = 1; i < stroke.points.length; i++) {
+          const prev = stroke.points[i - 1];
+          const curr = stroke.points[i];
+          const midX = (prev.x + curr.x) / 2;
+          const midY = (prev.y + curr.y) / 2;
+          ctx.quadraticCurveTo(prev.x, prev.y, midX, midY);
+        }
+        const last = stroke.points[stroke.points.length - 1];
+        ctx.lineTo(last.x, last.y);
+        ctx.stroke();
+      }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  };
+
+  // Очищаем черновик при смене задачи/примера
+  useEffect(() => {
+    strokesRef.current = [];
+    redoStackRef.current = [];
+    lastClearedRef.current = null;
+    syncHistoryFlags();
+    if (isOpen) {
+      requestAnimationFrame(redrawAll);
+    }
+  }, [taskKey]);
+
+  // Перерисовка при открытии, изменении высоты или размера окна
+  useEffect(() => {
+    if (!isOpen) return;
+    requestAnimationFrame(redrawAll);
+    const onResize = () => requestAnimationFrame(redrawAll);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [isOpen, height]);
+
+  const getCoords = (e: any) => {
     const canvas = canvasRef.current;
+    if (!canvas) return { x: 0, y: 0 };
     const rect = canvas.getBoundingClientRect();
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
     return {
-      x: clientX - rect.left,
-      y: clientY - rect.top
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top
     };
   };
 
-  const startDraw = (e) => {
+  const handlePointerDown = (e: any) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+    e.preventDefault();
+    try { canvas.setPointerCapture(e.pointerId); } catch {}
     isDrawingRef.current = true;
+    const pt = getCoords(e);
+    const width = isEraser ? 22 : penSize;
+    const stroke = {
+      color: penColor,
+      width,
+      isEraser,
+      points: [pt]
+    };
+    activeStrokeRef.current = stroke;
+    strokesRef.current.push(stroke);
+    redoStackRef.current = [];
+    lastClearedRef.current = null;
+    syncHistoryFlags();
+
     const ctx = canvas.getContext('2d');
-    const { x, y } = getCoords(e);
-    ctx.beginPath();
-    ctx.moveTo(x, y);
+    if (ctx) {
+      ctx.globalCompositeOperation = isEraser ? 'destination-out' : 'source-over';
+      ctx.fillStyle = penColor;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, width / 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
   };
 
-  const draw = (e) => {
-    if (!isDrawingRef.current) return;
-    if (e.cancelable) e.preventDefault();
+  const handlePointerMove = (e: any) => {
+    if (!isDrawingRef.current || !activeStrokeRef.current) return;
+    e.preventDefault();
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    const { x, y } = getCoords(e);
-    if (isEraser) {
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.lineWidth = 18;
-    } else {
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.strokeStyle = penColor;
-      ctx.lineWidth = 2.5;
-    }
-    ctx.lineTo(x, y);
+    if (!ctx) return;
+    const pt = getCoords(e);
+    const pts = activeStrokeRef.current.points;
+    const prev = pts[pts.length - 1];
+    pts.push(pt);
+
+    ctx.globalCompositeOperation = activeStrokeRef.current.isEraser ? 'destination-out' : 'source-over';
+    ctx.strokeStyle = activeStrokeRef.current.color;
+    ctx.lineWidth = activeStrokeRef.current.width;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(prev.x, prev.y);
+    ctx.lineTo(pt.x, pt.y);
     ctx.stroke();
   };
 
-  const endDraw = () => {
+  const handlePointerUp = (e: any) => {
+    if (!isDrawingRef.current) return;
     isDrawingRef.current = false;
+    activeStrokeRef.current = null;
+    try { e.currentTarget.releasePointerCapture(e.pointerId); } catch {}
+  };
+
+  const handleUndo = () => {
+    sfx.click();
+    haptic.light();
+    if (strokesRef.current.length === 0 && lastClearedRef.current?.length) {
+      strokesRef.current = lastClearedRef.current;
+      lastClearedRef.current = null;
+    } else if (strokesRef.current.length > 0) {
+      const removed = strokesRef.current.pop();
+      redoStackRef.current.push(removed);
+    }
+    syncHistoryFlags();
+    redrawAll();
+  };
+
+  const handleRedo = () => {
+    sfx.click();
+    haptic.light();
+    if (redoStackRef.current.length === 0) return;
+    const restored = redoStackRef.current.pop();
+    strokesRef.current.push(restored);
+    syncHistoryFlags();
+    redrawAll();
   };
 
   const clearCanvas = () => {
     sfx.click();
     haptic.light();
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (strokesRef.current.length > 0) {
+      lastClearedRef.current = [...strokesRef.current];
+      strokesRef.current = [];
+      redoStackRef.current = [];
+      syncHistoryFlags();
+    }
+    redrawAll();
+  };
+
+  const startResize = (e: any) => {
+    e.preventDefault();
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
+    resizeStartRef.current = { y: e.clientY, h: height };
+  };
+
+  const moveResize = (e: any) => {
+    if (!resizeStartRef.current) return;
+    const dy = e.clientY - resizeStartRef.current.y;
+    const nextH = Math.max(180, Math.min(560, Math.round(resizeStartRef.current.h + dy)));
+    setHeight(nextH);
+  };
+
+  const endResize = (e: any) => {
+    if (!resizeStartRef.current) return;
+    resizeStartRef.current = null;
+    try { e.currentTarget.releasePointerCapture(e.pointerId); } catch {}
   };
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center logikum-fade-in">
-      <div
-        className="absolute inset-0 bg-slate-900/35 backdrop-blur-[2px]"
-        onClick={() => { sfx.click(); haptic.light(); onClose(); }}
-      />
-      <div
-        className="relative w-full max-w-3xl bg-white rounded-t-3xl border-t border-x border-slate-200 shadow-2xl p-4 sm:p-5 logikum-sheet-up"
-        style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }}
-      >
-        <div className="w-12 h-1.5 rounded-full bg-slate-200 mx-auto mb-3" />
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div className="flex items-center gap-2 text-slate-900 font-bold text-sm">
-            <Edit3 className="w-4 h-4 text-indigo-600" />
-            Черновик в клетку
-          </div>
+    <div
+      ref={containerRef}
+      className="mt-4 bg-white rounded-xl border border-indigo-200 shadow-sm overflow-hidden logikum-fade-in"
+    >
+      {/* Панель инструментов черновика */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-indigo-50/60 border-b border-indigo-100">
+        <div className="flex items-center gap-2 text-slate-900 font-bold text-xs sm:text-sm">
+          <Edit3 className="w-4 h-4 text-indigo-600 shrink-0" />
+          <span>Черновик</span>
+        </div>
 
-          <div className="flex items-center gap-1.5 flex-wrap">
+        <div className="flex items-center gap-1.5 flex-wrap">
+          {/* Цвета ручки */}
+          <div className="flex items-center gap-1 pr-1.5 mr-0.5 border-r border-slate-200">
             {[
               { color: '#1E293B', label: 'Чёрная' },
               { color: '#2563EB', label: 'Синяя' },
-              { color: '#DC2626', label: 'Красная' }
+              { color: '#DC2626', label: 'Красная' },
+              { color: '#059669', label: 'Зелёная' }
             ].map((p) => (
               <button
                 key={p.color}
                 type="button"
                 onClick={() => { sfx.click(); haptic.light(); setIsEraser(false); setPenColor(p.color); }}
                 className={`w-6 h-6 rounded-full border-2 transition ${
-                  !isEraser && penColor === p.color ? 'scale-110 border-indigo-500 shadow-sm' : 'border-white shadow-sm'
+                  !isEraser && penColor === p.color ? 'scale-110 border-indigo-500 shadow-sm' : 'border-white shadow-sm hover:scale-105'
                 }`}
                 style={{ backgroundColor: p.color }}
                 title={`${p.label} ручка`}
               />
             ))}
+          </div>
 
+          {/* Толщина линии */}
+          <div className="flex items-center gap-1 pr-1.5 mr-0.5 border-r border-slate-200">
+            {[
+              { size: 2, label: 'Тонкая', dot: 'w-1.5 h-1.5' },
+              { size: 3.5, label: 'Средняя', dot: 'w-2.5 h-2.5' },
+              { size: 5.5, label: 'Толстая', dot: 'w-3.5 h-3.5' }
+            ].map((s) => (
+              <button
+                key={s.size}
+                type="button"
+                onClick={() => { sfx.click(); haptic.light(); setIsEraser(false); setPenSize(s.size); }}
+                className={`w-7 h-7 rounded-lg flex items-center justify-center border transition ${
+                  !isEraser && penSize === s.size
+                    ? 'bg-white border-indigo-400 shadow-sm'
+                    : 'bg-transparent border-transparent hover:bg-white/70'
+                }`}
+                title={`${s.label} линия`}
+              >
+                <span className={`${s.dot} rounded-full bg-slate-800 block`} />
+              </button>
+            ))}
+          </div>
+
+          {/* Ластик */}
+          <button
+            type="button"
+            onClick={() => { sfx.click(); haptic.light(); setIsEraser((v) => !v); }}
+            className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
+              isEraser ? 'bg-amber-400 text-slate-900 border-amber-500' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+            }`}
+          >
+            Ластик
+          </button>
+
+          {/* Отмена / Повтор */}
+          <button
+            type="button"
+            onClick={handleUndo}
+            disabled={!canUndo}
+            className={`p-1.5 rounded-lg border transition ${
+              canUndo ? 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50' : 'bg-slate-100 text-slate-300 border-slate-200 cursor-not-allowed'
+            }`}
+            title="Отменить"
+          >
+            <Undo2 className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={handleRedo}
+            disabled={!canRedo}
+            className={`p-1.5 rounded-lg border transition ${
+              canRedo ? 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50' : 'bg-slate-100 text-slate-300 border-slate-200 cursor-not-allowed'
+            }`}
+            title="Повторить"
+          >
+            <Redo2 className="w-3.5 h-3.5" />
+          </button>
+
+          {/* Сетка */}
+          <button
+            type="button"
+            onClick={() => { sfx.click(); haptic.light(); setShowGrid((v) => !v); }}
+            className={`p-1.5 rounded-lg border transition ${
+              showGrid ? 'bg-indigo-100 text-indigo-700 border-indigo-200' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50'
+            }`}
+            title={showGrid ? 'Скрыть клетку' : 'Показать клетку'}
+          >
+            <Grid className="w-3.5 h-3.5" />
+          </button>
+
+          {/* Очистить */}
+          <button
+            type="button"
+            onClick={clearCanvas}
+            className="text-xs px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 font-semibold transition"
+          >
+            Очистить
+          </button>
+
+          {/* Свернуть */}
+          <button
+            type="button"
+            onClick={() => { sfx.click(); haptic.light(); onClose(); }}
+            className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition"
+            title="Скрыть черновик"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+
+      {/* Рабочая область в клетку */}
+      <div
+        style={{
+          height: `${height}px`,
+          backgroundImage: showGrid
+            ? 'linear-gradient(to right, rgba(99, 102, 241, 0.14) 1px, transparent 1px), linear-gradient(to bottom, rgba(99, 102, 241, 0.14) 1px, transparent 1px)'
+            : 'none',
+          backgroundSize: '24px 24px'
+        }}
+        className="relative w-full bg-[#FAF9F5] overflow-hidden touch-none cursor-crosshair select-none"
+      >
+        <canvas
+          ref={canvasRef}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          className="w-full h-full block touch-none"
+        />
+      </div>
+
+      {/* Нижняя ручка изменения высоты и быстрые размеры */}
+      <div className="flex items-center justify-between px-3 py-1 bg-slate-50 border-t border-slate-200/80 text-[11px] text-slate-500 select-none">
+        <div
+          onPointerDown={startResize}
+          onPointerMove={moveResize}
+          onPointerUp={endResize}
+          onPointerCancel={endResize}
+          className="flex-1 flex items-center justify-center sm:justify-start gap-2 py-1 cursor-ns-resize touch-none"
+          title="Потяни, чтобы изменить высоту черновика"
+        >
+          <span className="w-10 h-1 rounded-full bg-slate-300" />
+          <span className="hidden sm:inline font-medium text-slate-400">Потяни для изменения высоты</span>
+        </div>
+        <div className="flex items-center gap-1">
+          {[
+            { label: 'S', h: 200, title: 'Компактный (200px)' },
+            { label: 'M', h: 280, title: 'Средний (280px)' },
+            { label: 'L', h: 420, title: 'Большой (420px)' }
+          ].map((preset) => (
             <button
+              key={preset.label}
               type="button"
-              onClick={() => { sfx.click(); haptic.light(); setIsEraser(!isEraser); }}
-              className={`px-2.5 py-1 rounded-xl text-xs font-semibold border transition ${
-                isEraser ? 'bg-amber-400 text-slate-900 border-amber-500' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+              onClick={() => { sfx.click(); haptic.light(); setHeight(preset.h); }}
+              title={preset.title}
+              className={`px-1.5 py-0.5 rounded font-bold transition ${
+                Math.abs(height - preset.h) < 15
+                  ? 'bg-indigo-600 text-white'
+                  : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
               }`}
             >
-              Ластик
+              {preset.label}
             </button>
-
-            <button
-              type="button"
-              onClick={clearCanvas}
-              className="text-xs px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-100 font-semibold transition"
-            >
-              Очистить
-            </button>
-            <button
-              type="button"
-              onClick={() => { sfx.click(); haptic.light(); onClose(); }}
-              className="text-xs px-3 py-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition"
-            >
-              Готово
-            </button>
-          </div>
-        </div>
-
-        <div
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, rgba(99, 102, 241, 0.14) 1px, transparent 1px), linear-gradient(to bottom, rgba(99, 102, 241, 0.14) 1px, transparent 1px)',
-            backgroundSize: '20px 20px'
-          }}
-          className="w-full h-[240px] rounded-2xl border border-indigo-200/80 bg-[#FAF9F5] overflow-hidden touch-none cursor-crosshair shadow-inner"
-        >
-          <canvas
-            ref={canvasRef}
-            onMouseDown={startDraw}
-            onMouseMove={draw}
-            onMouseUp={endDraw}
-            onMouseLeave={endDraw}
-            onTouchStart={startDraw}
-            onTouchMove={draw}
-            onTouchEnd={endDraw}
-            className="w-full h-full block"
-          />
+          ))}
         </div>
       </div>
     </div>
@@ -4822,6 +5063,13 @@ export default function App() {
                   )}
 
                 </div>
+
+                {/* Черновик в клетку — прямо под задачей/примером */}
+                <ScratchpadDrawer
+                  isOpen={scratchOpen}
+                  onClose={() => updateCurrentSlot({ scratchOpen: false })}
+                  taskKey={`${activeTopic.id}:${task.prompt}`}
+                />
               </div>
             )}
           </div>
@@ -5055,7 +5303,6 @@ export default function App() {
         )}
       </main>
 
-      <ScratchpadDrawer isOpen={scratchOpen} onClose={() => updateCurrentSlot({ scratchOpen: false })} />
       {confirmResetOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 logikum-fade-in">
           <div
