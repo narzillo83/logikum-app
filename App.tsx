@@ -3225,7 +3225,7 @@ function WordProblemStudio({ onGoToMap }) {
           <button
             key={m.id}
             onClick={() => selectModel(i)}
-            className={`snow-cap-btn p-2.5 rounded-2xl border text-left text-xs font-extrabold transition ${
+            className={`p-2.5 rounded-2xl border text-left text-xs font-extrabold transition ${
               modelIdx === i
                 ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
                 : 'bg-white text-slate-700 border-slate-200 hover:bg-amber-50'
@@ -3314,7 +3314,7 @@ function WordProblemStudio({ onGoToMap }) {
               {chosenOpt === step.correct && (
                 <button
                   onClick={nextStep}
-                  className="snow-cap-btn px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold shrink-0"
+                  className="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold shrink-0"
                 >
                   {stepIdx < model.steps.length - 1 ? 'Следующий шаг →' : 'К темам! →'}
                 </button>
@@ -3352,7 +3352,7 @@ function HelpfulTipsSection({ onGoToMap, canReturnToTask = false, onReturnToTask
             <button
               key={t.id}
               onClick={() => { sfx.click(); setTab(t.id); }}
-              className={`snow-cap-btn px-3.5 py-2 rounded-2xl text-xs font-extrabold flex items-center gap-1.5 border transition ${
+              className={`px-3.5 py-2 rounded-2xl text-xs font-extrabold flex items-center gap-1.5 border transition ${
                 tab === t.id
                   ? 'bg-purple-600 text-white border-purple-600 shadow-sm'
                   : 'bg-white text-slate-700 border-slate-200 hover:bg-purple-50'
@@ -3366,7 +3366,7 @@ function HelpfulTipsSection({ onGoToMap, canReturnToTask = false, onReturnToTask
         {canReturnToTask && onReturnToTask && (
           <button
             onClick={onReturnToTask}
-            className="snow-cap-btn px-3.5 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition"
+            className="px-3.5 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition"
           >
             <ChevronLeft className="w-4 h-4" /> Вернуться к заданию
           </button>
@@ -4606,8 +4606,6 @@ export default function App() {
             0 14px 28px -12px rgba(15, 23, 42, 0.10);
         }
         .bulma-btn {
-          position: relative;
-          overflow: visible !important;
           letter-spacing: -0.005em;
           transition:
             background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
@@ -4616,50 +4614,13 @@ export default function App() {
             box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1),
             transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
         }
-        /* Плотный (жирный) пушистый снег на всех кликабельных кнопках — чистый CSS, работает везде */
-        .bulma-btn::before,
-        .snow-cap-btn::before {
-          content: '';
-          position: absolute;
-          top: -6px;
-          left: -1px;
-          right: -1px;
-          height: 11px;
-          z-index: 2;
-          pointer-events: none;
-          border-radius: 999px 999px 6px 6px;
-          background:
-            radial-gradient(ellipse 14px 8px at 14% 72%, #FFFFFF 64%, rgba(219, 234, 254, 0.95) 82%, transparent 86%),
-            radial-gradient(ellipse 19px 10px at 36% 68%, #FFFFFF 66%, rgba(219, 234, 254, 0.95) 83%, transparent 87%),
-            radial-gradient(ellipse 15px 8.5px at 58% 72%, #FFFFFF 64%, rgba(219, 234, 254, 0.95) 82%, transparent 86%),
-            radial-gradient(ellipse 20px 10px at 80% 66%, #FFFFFF 66%, rgba(219, 234, 254, 0.95) 83%, transparent 87%),
-            radial-gradient(ellipse 12px 7.5px at 94% 76%, #FFFFFF 64%, rgba(219, 234, 254, 0.95) 82%, transparent 86%),
-            linear-gradient(180deg, #FFFFFF 0%, #EEF6FF 58%, #CBE4FB 100%);
-          border-bottom: 1.5px solid rgba(147, 197, 253, 0.72);
-          box-shadow:
-            0 2px 3px rgba(30, 58, 108, 0.24),
-            inset 0 2px 2px rgba(255, 255, 255, 1);
+        .bulma-btn:hover:not(:disabled) {
+          transform: translateY(-1px);
         }
-        .bulma-btn:nth-child(2n)::before,
-        .snow-cap-btn:nth-child(2n)::before {
-          background:
-            radial-gradient(ellipse 18px 9.5px at 18% 66%, #FFFFFF 66%, rgba(219, 234, 254, 0.95) 83%, transparent 87%),
-            radial-gradient(ellipse 14px 8px at 41% 74%, #FFFFFF 64%, rgba(219, 234, 254, 0.95) 82%, transparent 86%),
-            radial-gradient(ellipse 21px 10px at 66% 64%, #FFFFFF 66%, rgba(219, 234, 254, 0.95) 83%, transparent 87%),
-            radial-gradient(ellipse 15px 8.5px at 88% 72%, #FFFFFF 64%, rgba(219, 234, 254, 0.95) 82%, transparent 86%),
-            linear-gradient(180deg, #FFFFFF 0%, #EEF6FF 58%, #CBE4FB 100%);
+        .bulma-btn:active:not(:disabled) {
+          transform: translateY(0) scale(0.975);
         }
-        .bulma-btn.bulma-box::before {
-          top: -7px;
-          left: 4px;
-          right: 4px;
-          height: 13px;
-        }
-        .snow-cap-btn {
-          position: relative;
-          overflow: visible !important;
-        }
-        /* Плотная снежная шапка на иконке логотипа (калькулятор) */
+        /* Снежная шапка только на иконке логотипа (калькулятор) */
         .snow-logo-wrap {
           position: relative;
           overflow: visible !important;
@@ -4673,12 +4634,6 @@ export default function App() {
           z-index: 3;
           pointer-events: none;
           filter: drop-shadow(0 2px 2px rgba(6, 78, 69, 0.34));
-        }
-        .bulma-btn:hover:not(:disabled) {
-          transform: translateY(-1px);
-        }
-        .bulma-btn:active:not(:disabled) {
-          transform: translateY(0) scale(0.975);
         }
         @keyframes logikumFadeIn {
           from { opacity: 0; }
@@ -5142,14 +5097,14 @@ export default function App() {
                       {task.visual && (
                         <button
                           onClick={() => { sfx.click(); updateCurrentSlot({ showVisual: !showVisual }); }}
-                          className="snow-cap-btn px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold flex items-center gap-1"
+                          className="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold flex items-center gap-1"
                         >
                           <Eye className="w-3.5 h-3.5" /> {showVisual ? 'Скрыть схему' : 'Схема'}
                         </button>
                       )}
                       <button
                         onClick={() => { sfx.click(); updateCurrentSlot({ scratchOpen: !scratchOpen }); }}
-                        className={`snow-cap-btn px-2.5 py-1 rounded-lg border text-xs font-bold flex items-center gap-1 ${
+                        className={`px-2.5 py-1 rounded-lg border text-xs font-bold flex items-center gap-1 ${
                           scratchOpen
                             ? 'bg-indigo-600 text-white border-indigo-600'
                             : 'bg-indigo-50 text-indigo-700 border-indigo-200'
@@ -5162,7 +5117,7 @@ export default function App() {
                           sfx.click();
                           setShowMemo((v) => !v);
                         }}
-                        className={`snow-cap-btn px-2.5 py-1 rounded-lg border text-xs font-bold flex items-center gap-1 transition ${
+                        className={`px-2.5 py-1 rounded-lg border text-xs font-bold flex items-center gap-1 transition ${
                           showMemo
                             ? 'bg-teal-600 text-white border-teal-600 shadow-sm'
                             : 'bg-teal-50 hover:bg-teal-100 text-teal-800 border-teal-200'
@@ -5173,7 +5128,7 @@ export default function App() {
                       </button>
                       <button
                         onClick={nextTask}
-                        className="snow-cap-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold flex items-center gap-1"
+                        className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold flex items-center gap-1"
                       >
                         <RefreshCw className="w-3.5 h-3.5" /> Другое задание
                       </button>
@@ -5398,7 +5353,7 @@ export default function App() {
                         const nextKey = opt.id === 'never' ? '' : getResetCycleKey(nextBase, new Date());
                         setResetSettings({ ...nextBase, lastResetKey: nextKey });
                       }}
-                      className={`snow-cap-btn px-3 py-1.5 rounded-lg transition ${
+                      className={`px-3 py-1.5 rounded-lg transition ${
                         resetSettings.mode === opt.id
                           ? 'bg-white text-purple-700 shadow-sm'
                           : 'text-slate-600 hover:text-slate-900'
@@ -5517,7 +5472,7 @@ export default function App() {
                       haptic.medium();
                       setConfirmResetOpen(true);
                     }}
-                    className="snow-cap-btn px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1"
+                    className="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1"
                   >
                     <Trash2 className="w-3.5 h-3.5" /> Сбросить статистику
                   </button>
