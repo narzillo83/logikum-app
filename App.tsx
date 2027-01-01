@@ -116,7 +116,7 @@ function ConfettiOverlay({ triggerKey }) {
   );
 }
 
-// Компонент плавно падающих снежинок на Canvas (лёгкая зимняя атмосфера)
+// Компонент плавно падающих снежинок на Canvas (спокойный лёгкий снегопад)
 function SnowfallOverlay() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -148,16 +148,17 @@ function SnowfallOverlay() {
 
     const flakeCount = Math.max(30, Math.min(60, Math.round(width / 26)));
 
+    // Размер и скорость падения уменьшены на 30% (коэффициент 0.7)
     const createFlake = (randomY = true) => ({
       x: Math.random() * width,
-      y: randomY ? Math.random() * height : -12 - Math.random() * 40,
-      r: 1.8 + Math.random() * 3.4,
-      speedY: 0.45 + Math.random() * 0.95,
-      swayAmp: 0.25 + Math.random() * 0.55,
-      swayFreq: 0.006 + Math.random() * 0.012,
+      y: randomY ? Math.random() * height : -10 - Math.random() * 35,
+      r: (1.8 + Math.random() * 3.4) * 0.7,
+      speedY: (0.45 + Math.random() * 0.95) * 0.7,
+      swayAmp: (0.25 + Math.random() * 0.55) * 0.7,
+      swayFreq: 0.005 + Math.random() * 0.01,
       phase: Math.random() * Math.PI * 2,
       rot: Math.random() * Math.PI * 2,
-      rotSpeed: (Math.random() - 0.5) * 0.018,
+      rotSpeed: (Math.random() - 0.5) * 0.013,
       alpha: 0.45 + Math.random() * 0.45,
       isCrystal: Math.random() < 0.38,
     });
@@ -198,12 +199,12 @@ function SnowfallOverlay() {
         f.x += Math.sin(tick * f.swayFreq + f.phase) * f.swayAmp;
         f.rot += f.rotSpeed;
 
-        if (f.y > height + 16) {
+        if (f.y > height + 14) {
           flakes[i] = createFlake(false);
           continue;
         }
-        if (f.x < -16) f.x = width + 16;
-        if (f.x > width + 16) f.x = -16;
+        if (f.x < -14) f.x = width + 14;
+        if (f.x > width + 14) f.x = -14;
 
         ctx.save();
         ctx.translate(f.x, f.y);
@@ -213,20 +214,20 @@ function SnowfallOverlay() {
         if (f.isCrystal) {
           const r = f.r * 1.45;
           ctx.strokeStyle = 'rgba(125, 179, 224, 0.72)';
-          ctx.lineWidth = 1.6;
+          ctx.lineWidth = 1.25;
           ctx.lineCap = 'round';
           drawCrystal(r);
 
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
-          ctx.lineWidth = 0.85;
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.96)';
+          ctx.lineWidth = 0.7;
           drawCrystal(r);
         } else {
-          ctx.fillStyle = 'rgba(147, 197, 253, 0.55)';
+          ctx.fillStyle = 'rgba(147, 197, 253, 0.5)';
           ctx.beginPath();
-          ctx.arc(0, 0, f.r + 0.6, 0, Math.PI * 2);
+          ctx.arc(0, 0, f.r + 0.45, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
           ctx.beginPath();
           ctx.arc(0, 0, f.r, 0, Math.PI * 2);
           ctx.fill();
@@ -4615,43 +4616,61 @@ export default function App() {
             box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1),
             transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
         }
-        /* Лёгкий снежок на верхнем крае кнопок */
+        /* Естественный, асимметричный снежок с мягкой тенью на верхнем крае кнопок */
         .bulma-btn::before {
           content: '';
           position: absolute;
-          top: -3px;
-          left: 8px;
-          right: 8px;
-          height: 6px;
+          top: -4.5px;
+          left: 3px;
+          right: 3px;
+          height: 8.5px;
           pointer-events: none;
-          border-radius: 999px;
-          background:
-            radial-gradient(ellipse 14px 4px at 16% 65%, rgba(255, 255, 255, 0.98) 65%, transparent 72%),
-            radial-gradient(ellipse 10px 3.5px at 42% 55%, rgba(255, 255, 255, 0.94) 65%, transparent 72%),
-            radial-gradient(ellipse 15px 4px at 74% 62%, rgba(255, 255, 255, 0.97) 65%, transparent 72%),
-            linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(224, 242, 254, 0.72) 100%);
-          box-shadow: 0 1px 2px rgba(125, 179, 224, 0.35);
+          background-repeat: no-repeat;
+          background-size: 100% 100%;
+          background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20120%2012%27%20preserveAspectRatio=%27none%27%3E%20%3Cdefs%3E%20%3ClinearGradient%20id=%27g%27%20x1=%270%27%20y1=%270%27%20x2=%270%27%20y2=%271%27%3E%20%3Cstop%20offset=%270%25%27%20stop-color=%27#FFFFFF%27%20stop-opacity=%270.98%27/%3E%20%3Cstop%20offset=%2768%25%27%20stop-color=%27#F1F7FD%27%20stop-opacity=%270.93%27/%3E%20%3Cstop%20offset=%27100%25%27%20stop-color=%27#CFE3F5%27%20stop-opacity=%270.65%27/%3E%20%3C/linearGradient%3E%20%3Cfilter%20id=%27s%27%20x=%27-5%25%27%20y=%27-20%25%27%20width=%27110%25%27%20height=%27160%25%27%3E%20%3CfeDropShadow%20dx=%270%27%20dy=%271.2%27%20stdDeviation=%271%27%20flood-color=%27#0F2942%27%20flood-opacity=%270.14%27/%3E%20%3C/filter%3E%20%3C/defs%3E%20%3Cpath%20filter=%27url%28#s%29%27%20fill=%27url%28#g%29%27%20d=%27M0,9%20C4,4.2%209,2.8%2017,4.2%20C25,5.6%2029,2.1%2040,3.2%20C51,4.3%2055,6.2%2066,5.4%20C76,4.6%2082,2.6%2093,3.8%20C103,4.9%20109,3.4%20116,5.6%20C118.5,6.4%20120,7.8%20120,9.2%20C110,8.2%2099,9.6%2087,8.7%20C76,7.9%2067,9.8%2054,8.9%20C42,8.1%2033,9.8%2021,8.6%20C11,7.6%205,9.5%200,9%20Z%27/%3E%20%3C/svg%3E");
+          opacity: 0.94;
+          transition: opacity 0.22s ease, transform 0.22s ease;
+        }
+        .bulma-btn:nth-child(3n+2)::before {
+          background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20120%2012%27%20preserveAspectRatio=%27none%27%3E%20%3Cdefs%3E%20%3ClinearGradient%20id=%27g%27%20x1=%270%27%20y1=%270%27%20x2=%270%27%20y2=%271%27%3E%20%3Cstop%20offset=%270%25%27%20stop-color=%27#FFFFFF%27%20stop-opacity=%270.98%27/%3E%20%3Cstop%20offset=%2765%25%27%20stop-color=%27#F3F8FE%27%20stop-opacity=%270.92%27/%3E%20%3Cstop%20offset=%27100%25%27%20stop-color=%27#CBE0F4%27%20stop-opacity=%270.62%27/%3E%20%3C/linearGradient%3E%20%3Cfilter%20id=%27s%27%20x=%27-5%25%27%20y=%27-20%25%27%20width=%27110%25%27%20height=%27160%25%27%3E%20%3CfeDropShadow%20dx=%270%27%20dy=%271.2%27%20stdDeviation=%271%27%20flood-color=%27#0F2942%27%20flood-opacity=%270.14%27/%3E%20%3C/filter%3E%20%3C/defs%3E%20%3Cpath%20filter=%27url%28#s%29%27%20fill=%27url%28#g%29%27%20d=%27M0,8.6%20C5,5.8%2013,6.6%2020,4.8%20C28,2.8%2036,2.2%2046,4.2%20C54,5.8%2061,4.9%2071,3.1%20C81,1.4%2090,2.9%2099,4.9%20C106,6.5%20113,5.2%20120,8.4%20C112,9.2%20103,7.9%2092,8.9%20C80,10%2068,8.3%2056,9.1%20C44,9.9%2033,8.1%2021,9.1%20C12,9.8%205,8.4%200,8.6%20Z%27/%3E%20%3C/svg%3E");
+          left: 2px;
+          right: 5px;
+        }
+        .bulma-btn:nth-child(3n)::before {
+          background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20120%2012%27%20preserveAspectRatio=%27none%27%3E%20%3Cdefs%3E%20%3ClinearGradient%20id=%27g%27%20x1=%270%27%20y1=%270%27%20x2=%270%27%20y2=%271%27%3E%20%3Cstop%20offset=%270%25%27%20stop-color=%27#FFFFFF%27%20stop-opacity=%270.97%27/%3E%20%3Cstop%20offset=%2770%25%27%20stop-color=%27#EEF5FC%27%20stop-opacity=%270.92%27/%3E%20%3Cstop%20offset=%27100%25%27%20stop-color=%27#C8DEF2%27%20stop-opacity=%270.60%27/%3E%20%3C/linearGradient%3E%20%3Cfilter%20id=%27s%27%20x=%27-5%25%27%20y=%27-20%25%27%20width=%27110%25%27%20height=%27160%25%27%3E%20%3CfeDropShadow%20dx=%270%27%20dy=%271.1%27%20stdDeviation=%270.9%27%20flood-color=%27#0F2942%27%20flood-opacity=%270.13%27/%3E%20%3C/filter%3E%20%3C/defs%3E%20%3Cpath%20filter=%27url%28#s%29%27%20fill=%27url%28#g%29%27%20d=%27M0,8.8%20C6,4.5%2015,3.4%2025,5.1%20C33,6.4%2042,6.8%2052,4.4%20C62,2.1%2072,2.4%2081,4.5%20C89,6.3%2097,6.7%20107,4.2%20C112,3%20117,4.8%20120,8.6%20C113,9.3%20102,8.1%2090,9%20C78,9.9%2066,8.2%2054,9%20C41,9.8%2030,8.3%2019,9.2%20C10,9.8%204,8.6%200,8.8%20Z%27/%3E%20%3C/svg%3E");
+          left: 5px;
+          right: 2px;
+        }
+        /* Для крупных карточек тем — деликатный наметенный сугроб на углу, не сплошная полоса */
+        .bulma-btn.bulma-box::before {
+          left: 8px;
+          right: auto;
+          width: 78px;
+          height: 10px;
+          top: -5px;
+          background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2090%2014%27%20preserveAspectRatio=%27none%27%3E%20%3Cdefs%3E%20%3ClinearGradient%20id=%27g%27%20x1=%270%27%20y1=%270%27%20x2=%270%27%20y2=%271%27%3E%20%3Cstop%20offset=%270%25%27%20stop-color=%27#FFFFFF%27%20stop-opacity=%270.98%27/%3E%20%3Cstop%20offset=%2772%25%27%20stop-color=%27#F2F8FE%27%20stop-opacity=%270.9%27/%3E%20%3Cstop%20offset=%27100%25%27%20stop-color=%27#CFE3F5%27%20stop-opacity=%270.2%27/%3E%20%3C/linearGradient%3E%20%3Cfilter%20id=%27s%27%20x=%27-5%25%27%20y=%27-20%25%27%20width=%27110%25%27%20height=%27160%25%27%3E%20%3CfeDropShadow%20dx=%270%27%20dy=%271%27%20stdDeviation=%271.1%27%20flood-color=%27#0F2942%27%20flood-opacity=%270.10%27/%3E%20%3C/filter%3E%20%3C/defs%3E%20%3Cpath%20filter=%27url%28#s%29%27%20fill=%27url%28#g%29%27%20d=%27M0,11%20C3,5.2%209,2.8%2019,3.8%20C29,4.8%2035,2.4%2047,4.4%20C57,6.1%2066,7.6%2078,9.4%20C83,10.1%2087,10.8%2090,11.5%20C74,11.8%2055,11.2%2038,11.8%20C22,12.3%2010,11.2%200,11%20Z%27/%3E%20%3C/svg%3E");
           opacity: 0.92;
         }
-        .bulma-btn.bulma-box::before {
-          left: 16px;
-          right: 16px;
-          height: 7px;
-          top: -3px;
-          opacity: 0.85;
+        .bulma-btn.bulma-box:nth-child(2n)::before {
+          left: auto;
+          right: 10px;
+          width: 68px;
+          transform: scaleX(-1);
         }
-        /* Лёгкая снежная шапка на логотипе и названии приложения */
+        .bulma-btn:hover::before {
+          opacity: 1;
+        }
+        /* Естественный иней / припорошенность на логотипе и названии приложения */
         .snow-logo-wrap {
           position: relative;
         }
         .snow-logo-cap {
           position: absolute;
-          top: -5px;
-          left: -2px;
-          right: -2px;
-          height: 11px;
+          top: -5.5px;
+          left: -1.5px;
+          right: -1.5px;
+          height: 13px;
           pointer-events: none;
-          filter: drop-shadow(0 1px 1.5px rgba(56, 128, 185, 0.22));
         }
         .snow-title-wrap {
           position: relative;
@@ -4659,12 +4678,11 @@ export default function App() {
         }
         .snow-title-cap {
           position: absolute;
-          top: -6px;
-          left: -2px;
-          right: -3px;
-          height: 9px;
+          top: -3.5px;
+          left: -1px;
+          right: -2px;
+          height: 10px;
           pointer-events: none;
-          filter: drop-shadow(0 1px 1px rgba(56, 128, 185, 0.2));
         }
         .bulma-btn:hover:not(:disabled) {
           transform: translateY(-1px);
@@ -4701,21 +4719,37 @@ export default function App() {
             <div className="snow-logo-wrap w-9 h-9 rounded-lg bg-[#00D1B2] text-white flex items-center justify-center shadow-sm group-hover:bg-[#00C4A7] transition">
               <svg
                 className="snow-logo-cap"
-                viewBox="0 0 40 12"
+                viewBox="0 0 40 14"
                 fill="none"
                 aria-hidden="true"
               >
+                <defs>
+                  <linearGradient id="logoSnowGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.99" />
+                    <stop offset="62%" stopColor="#F2F8FE" stopOpacity="0.95" />
+                    <stop offset="100%" stopColor="#C8E1F5" stopOpacity="0.72" />
+                  </linearGradient>
+                  <filter id="logoSnowShadow" x="-10%" y="-25%" width="120%" height="160%">
+                    <feDropShadow dx="0" dy="1.4" stdDeviation="1.15" floodColor="#064E45" floodOpacity="0.28" />
+                  </filter>
+                </defs>
+                {/* Мягкий наметенный снег, обтекающий скруглённые углы иконки */}
                 <path
-                  d="M2 9.5C2 5.2 6.5 3.5 11.5 4.2C14.8 1.6 22.5 1.4 26.8 4C31.2 2.8 38 4.4 38 8.8C38 10.2 35.8 10.8 34.4 9.6C32.5 8.1 29.8 8.3 27.6 9.6C24.9 11.1 20.8 9.2 17.8 9.2C14.4 9.2 11.2 11.2 7.8 9.7C5.4 8.7 2 11 2 9.5Z"
-                  fill="#FFFFFF"
+                  filter="url(#logoSnowShadow)"
+                  fill="url(#logoSnowGrad)"
+                  d="M2.2,9.8 C2.2,5.6 5.4,3.1 10.6,3.4 C15.2,3.6 18.4,1.2 24.4,2.2 C29.8,3.1 33.8,3.4 36.8,5.6 C38.2,6.6 38.4,8.6 37.8,9.9 C36.7,9.0 34.4,8.4 31.8,9.0 C28.6,9.7 25.4,8.0 21.8,8.5 C17.8,9.1 14.2,7.8 10.2,8.8 C6.8,9.6 4.0,9.2 2.2,9.8 Z"
                 />
+                {/* Лёгкий верхний блик пушистого снега */}
                 <path
-                  d="M3.5 8.8C6 7.9 8.2 9.4 11 9.1C14 8.8 16.2 7.8 18.8 8.4C21.8 9.1 24.8 10 27.4 8.8C30.2 7.5 33.2 7.8 35.5 9.1"
-                  stroke="#BAE6FD"
+                  d="M7.5,4.2 C11.5,3.7 15.8,2.6 20.5,2.5 C25.2,2.4 29.8,3.3 33.2,4.6"
+                  stroke="#FFFFFF"
                   strokeWidth="1"
                   strokeLinecap="round"
-                  opacity="0.75"
+                  opacity="0.85"
                 />
+                {/* Мелкие пылинки снега */}
+                <circle cx="5.2" cy="10.8" r="0.7" fill="#FFFFFF" opacity="0.8" />
+                <circle cx="34.8" cy="10.6" r="0.6" fill="#FFFFFF" opacity="0.75" />
               </svg>
               <Calculator className="w-5 h-5" />
             </div>
@@ -4723,23 +4757,33 @@ export default function App() {
               <div className="font-bold text-base tracking-tight text-[#363636] leading-tight">
                 <span className="snow-title-wrap">
                   Логикум
+                  {/* Естественное тонкое напыление инея/снега на верхних штрихах букв */}
                   <svg
                     className="snow-title-cap"
                     viewBox="0 0 74 10"
                     fill="none"
                     aria-hidden="true"
                   >
-                    <path
-                      d="M1 7.8C3.5 4.2 9.2 3.2 14.5 5C18.5 2 26.5 1.5 31.8 4.4C36.8 2.6 43.2 3.4 47.4 5.2C52.8 2 62.5 2 68.5 5.2C70.6 4.4 73 5.4 73 7.2C73 8.4 70.8 8.6 69.2 7.6C65.4 6 60.4 7.8 55.2 6.8C50.6 6 46 8.2 41 6.8C36 5.6 31.2 7.8 26.2 6.6C20.6 5.4 15.2 7.8 9.4 6.8C5.6 6.2 1.8 8.8 1 7.8Z"
-                      fill="#FFFFFF"
-                    />
-                    <path
-                      d="M4 7.1C9.5 6.1 14 7.3 19.5 6.4C25.2 5.4 30.8 7.2 36.6 6.2C42.2 5.3 47.8 7.2 54.4 6.3C60.2 5.6 65.4 6.8 70.2 7"
-                      stroke="#BAE6FD"
-                      strokeWidth="0.9"
-                      strokeLinecap="round"
-                      opacity="0.78"
-                    />
+                    <defs>
+                      <linearGradient id="titleSnowGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.98" />
+                        <stop offset="75%" stopColor="#EAF4FC" stopOpacity="0.85" />
+                        <stop offset="100%" stopColor="#C4DDF2" stopOpacity="0.25" />
+                      </linearGradient>
+                      <filter id="titleSnowBlur" x="-8%" y="-25%" width="116%" height="160%">
+                        <feDropShadow dx="0" dy="0.8" stdDeviation="0.6" floodColor="#1E293B" floodOpacity="0.18" />
+                      </filter>
+                    </defs>
+                    <g filter="url(#titleSnowBlur)" fill="url(#titleSnowGrad)">
+                      <path d="M1.5,5.2 C4.2,2.6 8.4,2.8 11.2,5.0 C8.2,5.4 4.5,5.5 1.5,5.2 Z" />
+                      <path d="M14.2,5.4 C17.0,3.2 21.8,3.2 24.4,5.4 C21.2,5.8 17.4,5.8 14.2,5.4 Z" />
+                      <path d="M27.8,5.1 C31.0,2.7 36.2,3.1 39.2,5.3 C35.5,5.6 31.4,5.6 27.8,5.1 Z" />
+                      <path d="M44.6,5.3 C48.2,2.9 54.0,3.0 57.4,5.2 C53.4,5.7 48.6,5.7 44.6,5.3 Z" />
+                      <path d="M61.2,5.4 C64.2,3.2 68.6,3.4 71.4,5.4 C68.0,5.8 64.6,5.8 61.2,5.4 Z" />
+                    </g>
+                    <circle cx="12.8" cy="3.6" r="0.6" fill="#FFFFFF" opacity="0.85" />
+                    <circle cx="41.8" cy="3.2" r="0.65" fill="#FFFFFF" opacity="0.9" />
+                    <circle cx="59.2" cy="3.7" r="0.55" fill="#FFFFFF" opacity="0.8" />
                   </svg>
                 </span>
               </div>
