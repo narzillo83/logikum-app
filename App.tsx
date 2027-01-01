@@ -109,10 +109,150 @@ function ConfettiOverlay({ triggerKey }) {
   }, [triggerKey]);
 
   return (
-    <canvas
+    &lt;canvas
       ref={canvasRef}
-      className="pointer-events-none fixed inset-0 z-50"
-    />
+      className=&quot;pointer-events-none fixed inset-0 z-50&quot;
+    /&gt;
+  );
+}
+
+// Компонент плавно падающих снежинок на Canvas (лёгкая зимняя атмосфера)
+function SnowfallOverlay() {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const resize = () => {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+
+    const flakeCount = Math.max(30, Math.min(60, Math.round(width / 26)));
+
+    const createFlake = (randomY = true) => ({
+      x: Math.random() * width,
+      y: randomY ? Math.random() * height : -12 - Math.random() * 40,
+      r: 1.8 + Math.random() * 3.4,
+      speedY: 0.45 + Math.random() * 0.95,
+      swayAmp: 0.25 + Math.random() * 0.55,
+      swayFreq: 0.006 + Math.random() * 0.012,
+      phase: Math.random() * Math.PI * 2,
+      rot: Math.random() * Math.PI * 2,
+      rotSpeed: (Math.random() - 0.5) * 0.018,
+      alpha: 0.45 + Math.random() * 0.45,
+      isCrystal: Math.random() < 0.38,
+    });
+
+    const flakes = Array.from({ length: flakeCount }, () => createFlake(true));
+
+    const drawCrystal = (radius: number) => {
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const angle = (i * Math.PI) / 3;
+        const cos = Math.cos(angle);
+        const sin = Math.sin(angle);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(cos * radius, sin * radius);
+
+        const branchStart = radius * 0.55;
+        const branchLen = radius * 0.35;
+        const bx = cos * branchStart;
+        const by = sin * branchStart;
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(angle + 0.65) * branchLen, by + Math.sin(angle + 0.65) * branchLen);
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(angle - 0.65) * branchLen, by + Math.sin(angle - 0.65) * branchLen);
+      }
+      ctx.stroke();
+    };
+
+    let animId = 0;
+    let tick = 0;
+
+    const render = () => {
+      tick += 1;
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = 0; i < flakes.length; i++) {
+        const f = flakes[i];
+        f.y += f.speedY;
+        f.x += Math.sin(tick * f.swayFreq + f.phase) * f.swayAmp;
+        f.rot += f.rotSpeed;
+
+        if (f.y > height + 16) {
+          flakes[i] = createFlake(false);
+          continue;
+        }
+        if (f.x < -16) f.x = width + 16;
+        if (f.x > width + 16) f.x = -16;
+
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.rot);
+        ctx.globalAlpha = f.alpha;
+
+        if (f.isCrystal) {
+          // Кристаллическая снежинка с мягкой голубоватой обводкой (видна на белом фоне)
+          const r = f.r * 1.45;
+          ctx.strokeStyle = 'rgba(125, 179, 224, 0.72)';
+          ctx.lineWidth = 1.6;
+          ctx.lineCap = 'round';
+          drawCrystal(r);
+
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+          ctx.lineWidth = 0.85;
+          drawCrystal(r);
+        } else {
+          // Мягкая круглая снежинка
+          ctx.fillStyle = 'rgba(147, 197, 253, 0.55)';
+          ctx.beginPath();
+          ctx.arc(0, 0, f.r + 0.6, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+          ctx.beginPath();
+          ctx.arc(0, 0, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      animId = requestAnimationFrame(render);
+    };
+
+    animId = requestAnimationFrame(render);
+    window.addEventListener('resize', resize);
+    return () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener('resize', resize);
+    };
+  }, []);
+
+  return (
+    &lt;canvas
+      ref={canvasRef}
+      aria-hidden=&quot;true&quot;
+      className=&quot;pointer-events-none fixed inset-0 z-40&quot;
+    /&gt;
   );
 }
 
@@ -2398,7 +2538,7 @@ function ScratchpadDrawer({ isOpen, onClose, taskKey }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const isDrawingRef = useRef(false);
-  const activeStrokeRef = useRef<any>(null);
+  const activeStrokeRef = useRef&lt;any&gt;(null);
   const strokesRef = useRef<any[]>([]);
   const redoStackRef = useRef<any[]>([]);
   const lastClearedRef = useRef<any[] | null>(null);
@@ -2614,16 +2754,16 @@ function ScratchpadDrawer({ isOpen, onClose, taskKey }) {
   if (!isOpen) return null;
 
   return (
-    <div
+    &lt;div
       ref={containerRef}
-      className="mt-4 bg-white rounded-xl border border-indigo-200 shadow-sm overflow-hidden logikum-fade-in"
-    >
+      className=&quot;mt-4 bg-white rounded-xl border border-indigo-200 shadow-sm overflow-hidden logikum-fade-in&quot;
+    &gt;
       {/* Панель инструментов черновика */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-indigo-50/60 border-b border-indigo-100">
-        <div className="flex items-center gap-2 text-slate-900 font-bold text-xs sm:text-sm">
-          <Edit3 className="w-4 h-4 text-indigo-600 shrink-0" />
-          <span>Черновик</span>
-        </div>
+      &lt;div className=&quot;flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-indigo-50/60 border-b border-indigo-100&quot;&gt;
+        &lt;div className=&quot;flex items-center gap-2 text-slate-900 font-bold text-xs sm:text-sm&quot;&gt;
+          &lt;Edit3 className=&quot;w-4 h-4 text-indigo-600 shrink-0&quot; /&gt;
+          &lt;span&gt;Черновик&lt;/span&gt;
+        &lt;/div&gt;
 
         <div className="flex items-center gap-1.5 flex-wrap">
           {/* Цвета ручки */}
@@ -2803,35 +2943,35 @@ function TaskVisualDiagram({ visual }) {
   if (!visual) return null;
   if (visual.type === 'tri_area') {
     return (
-      <div className="my-3 p-3 rounded-xl bg-indigo-50/70 border border-indigo-200 flex items-center justify-center">
-        <svg viewBox="0 0 240 120" className="w-56 h-28">
-          <rect x="30" y="15" width="160" height="80" fill="none" stroke="#818CF8" strokeDasharray="4 3" />
-          <polygon points="30,95 190,95 95,15" fill="#C7D2FE" stroke="#4F46E5" strokeWidth="2" />
-          <line x1="95" y1="15" x2="95" y2="95" stroke="#D97706" strokeWidth="2" strokeDasharray="3 3" />
-          <text x="100" y="58" fontSize="11" fontWeight="bold" fill="#B45309">h = {visual.h} см</text>
-          <text x="110" y="112" fontSize="11" fontWeight="bold" fill="#3730A3" textAnchor="middle">a = {visual.a} см</text>
-        </svg>
-      </div>
+      &lt;div className=&quot;my-3 p-3 rounded-xl bg-indigo-50/70 border border-indigo-200 flex items-center justify-center&quot;&gt;
+        &lt;svg viewBox=&quot;0 0 240 120&quot; className=&quot;w-56 h-28&quot;&gt;
+          &lt;rect x=&quot;30&quot; y=&quot;15&quot; width=&quot;160&quot; height=&quot;80&quot; fill=&quot;none&quot; stroke=&quot;#818CF8&quot; strokeDasharray=&quot;4 3&quot; /&gt;
+          &lt;polygon points=&quot;30,95 190,95 95,15&quot; fill=&quot;#C7D2FE&quot; stroke=&quot;#4F46E5&quot; strokeWidth=&quot;2&quot; /&gt;
+          &lt;line x1=&quot;95&quot; y1=&quot;15&quot; x2=&quot;95&quot; y2=&quot;95&quot; stroke=&quot;#D97706&quot; strokeWidth=&quot;2&quot; strokeDasharray=&quot;3 3&quot; /&gt;
+          &lt;text x=&quot;100&quot; y=&quot;58&quot; fontSize=&quot;11&quot; fontWeight=&quot;bold&quot; fill=&quot;#B45309&quot;&gt;h = {visual.h} см&lt;/text&gt;
+          &lt;text x=&quot;110&quot; y=&quot;112&quot; fontSize=&quot;11&quot; fontWeight=&quot;bold&quot; fill=&quot;#3730A3&quot; textAnchor=&quot;middle&quot;&gt;a = {visual.a} см&lt;/text&gt;
+        &lt;/svg&gt;
+      &lt;/div&gt;
     );
   }
   if (visual.type === 'rect') {
     return (
-      <div className="my-3 p-3 rounded-xl bg-sky-50/70 border border-sky-200 flex items-center justify-center">
-        <svg viewBox="0 0 220 110" className="w-52 h-24">
-          <rect x="40" y="20" width="130" height="65" fill="#BAE6FD" stroke="#0284C7" strokeWidth="2.5" />
-          <text x="105" y="14" fontSize="11" fontWeight="bold" fill="#0369A1" textAnchor="middle">a = {visual.a} см</text>
-          <text x="34" y="56" fontSize="11" fontWeight="bold" fill="#0369A1" textAnchor="end">b = {visual.b} см</text>
-        </svg>
-      </div>
+      &lt;div className=&quot;my-3 p-3 rounded-xl bg-sky-50/70 border border-sky-200 flex items-center justify-center&quot;&gt;
+        &lt;svg viewBox=&quot;0 0 220 110&quot; className=&quot;w-52 h-24&quot;&gt;
+          &lt;rect x=&quot;40&quot; y=&quot;20&quot; width=&quot;130&quot; height=&quot;65&quot; fill=&quot;#BAE6FD&quot; stroke=&quot;#0284C7&quot; strokeWidth=&quot;2.5&quot; /&gt;
+          &lt;text x=&quot;105&quot; y=&quot;14&quot; fontSize=&quot;11&quot; fontWeight=&quot;bold&quot; fill=&quot;#0369A1&quot; textAnchor=&quot;middle&quot;&gt;a = {visual.a} см&lt;/text&gt;
+          &lt;text x=&quot;34&quot; y=&quot;56&quot; fontSize=&quot;11&quot; fontWeight=&quot;bold&quot; fill=&quot;#0369A1&quot; textAnchor=&quot;end&quot;&gt;b = {visual.b} см&lt;/text&gt;
+        &lt;/svg&gt;
+      &lt;/div&gt;
     );
   }
   if (visual.type === 'motion') {
     return (
-      <div className="my-3 p-3 rounded-xl bg-amber-50/80 border border-amber-200 text-xs font-bold text-amber-950 text-center">
+      &lt;div className=&quot;my-3 p-3 rounded-xl bg-amber-50/80 border border-amber-200 text-xs font-bold text-amber-950 text-center&quot;&gt;
         {visual.mode === 'meet'
           ? `🚗 ${visual.v1} км/ч  ——→   [ встреча через ${visual.t} ч ]   ←——  ${visual.v2} км/ч 🚙`
           : `🏍️ ${visual.v1} км/ч ——→   |   🚲 ${visual.v2} км/ч ——→   (время: ${visual.t} ч)`}
-      </div>
+      &lt;/div&gt;
     );
   }
   return null;
@@ -3068,18 +3208,18 @@ function WordProblemStudio({ onGoToMap }) {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="bg-gradient-to-r from-amber-500 to-orange-500 rounded-3xl p-5 text-white shadow-md">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-xs font-extrabold mb-1.5">
-          <Puzzle className="w-3.5 h-3.5" /> Технология «Вижу задачу насквозь» (Метод полосок / Бар-модели)
-        </div>
-        <h3 className="text-lg sm:text-xl font-extrabold">
+    &lt;div className=&quot;space-y-4&quot;&gt;
+      &lt;div className=&quot;bg-gradient-to-r from-amber-500 to-orange-500 rounded-3xl p-5 text-white shadow-md&quot;&gt;
+        &lt;div className=&quot;inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-xs font-extrabold mb-1.5&quot;&gt;
+          &lt;Puzzle className=&quot;w-3.5 h-3.5&quot; /&gt; Технология «Вижу задачу насквозь» (Метод полосок / Бар-модели)
+        &lt;/div&gt;
+        &lt;h3 className=&quot;text-lg sm:text-xl font-extrabold&quot;&gt;
           Как решить ЛЮБУЮ текстовую задачу за 3 шага?
-        </h3>
-        <p className="text-xs sm:text-sm text-amber-50 mt-1">
+        &lt;/h3&gt;
+        &lt;p className=&quot;text-xs sm:text-sm text-amber-50 mt-1&quot;&gt;
           Секрет сингапурской методики из учебника 5 класса: преврати слова в цветные полоски-схемы — и решение станет очевидным!
-        </p>
-      </div>
+        &lt;/p&gt;
+      &lt;/div&gt;
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {WORD_MODELS.map((m, i) => (
@@ -3204,9 +3344,9 @@ function HelpfulTipsSection({ onGoToMap, canReturnToTask = false, onReturnToTask
   ];
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap gap-2">
+    &lt;div className=&quot;space-y-4&quot;&gt;
+      &lt;div className=&quot;flex flex-wrap items-center justify-between gap-2&quot;&gt;
+        &lt;div className=&quot;flex flex-wrap gap-2&quot;&gt;
         {tabs.map((t) => {
           const Icon = t.Icon;
           return (
@@ -3219,20 +3359,20 @@ function HelpfulTipsSection({ onGoToMap, canReturnToTask = false, onReturnToTask
                   : 'bg-white text-slate-700 border-slate-200 hover:bg-purple-50'
               }`}
             >
-              <Icon className="w-4 h-4" /> {t.label}
-            </button>
+              &lt;Icon className=&quot;w-4 h-4&quot; /&gt; {t.label}
+            &lt;/button&gt;
           );
         })}
-        </div>
+        &lt;/div&gt;
         {canReturnToTask && onReturnToTask && (
-          <button
+          &lt;button
             onClick={onReturnToTask}
-            className="px-3.5 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition"
-          >
-            <ChevronLeft className="w-4 h-4" /> Вернуться к заданию
-          </button>
+            className=&quot;px-3.5 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition&quot;
+          &gt;
+            &lt;ChevronLeft className=&quot;w-4 h-4&quot; /&gt; Вернуться к заданию
+          &lt;/button&gt;
         )}
-      </div>
+      &lt;/div&gt;
 
       {tab === 'bars' && <WordProblemStudio onGoToMap={onGoToMap} />}
 
@@ -3494,14 +3634,14 @@ function WeeklyActivityChart({ dailyLog }) {
   const maxVal = Math.max(10, ...data.map((d) => d.solved));
 
   return (
-    <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="font-extrabold text-slate-900 text-base flex items-center gap-2">
-          <BarChart3 className="w-5 h-5 text-purple-600" />
+    &lt;div className=&quot;bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3&quot;&gt;
+      &lt;div className=&quot;flex items-center justify-between gap-2&quot;&gt;
+        &lt;h3 className=&quot;font-extrabold text-slate-900 text-base flex items-center gap-2&quot;&gt;
+          &lt;BarChart3 className=&quot;w-5 h-5 text-purple-600&quot; /&gt;
           Статистика занятий за 7 дней
-        </h3>
-        <span className="text-[11px] font-bold text-slate-400">Решено и активные минуты</span>
-      </div>
+        &lt;/h3&gt;
+        &lt;span className=&quot;text-[11px] font-bold text-slate-400&quot;&gt;Решено и активные минуты&lt;/span&gt;
+      &lt;/div&gt;
 
       <div className="grid grid-cols-7 gap-2 items-end h-40 pt-4 px-1">
         {data.map((d) => {
@@ -3567,7 +3707,7 @@ function getTelegramCloudStorage(): any | null {
   }
 }
 
-function cloudCall<T>(executor: (done: (err: any, val: T) => void) => void): Promise<T> {
+function cloudCall&lt;T&gt;(executor: (done: (err: any, val: T) => void) => void): Promise&lt;T&gt; {
   return new Promise((resolve, reject) => {
     try {
       executor((err, val) => {
@@ -3601,22 +3741,22 @@ function writeLocalMeta(meta: { updatedAt: number; lastResetAt: number }) {
 }
 
 async function cloudGetRaw(cs: any, key: string): Promise<string | null> {
-  const val = await cloudCall<string>((cb) => cs.getItem(key, cb));
+  const val = await cloudCall&lt;string&gt;((cb) => cs.getItem(key, cb));
   if (!val) return null;
   return val;
 }
 
-async function cloudSetRaw(cs: any, key: string, value: string): Promise<void> {
-  await cloudCall<boolean>((cb) => cs.setItem(key, value, cb));
+async function cloudSetRaw(cs: any, key: string, value: string): Promise&lt;void&gt; {
+  await cloudCall&lt;boolean&gt;((cb) => cs.setItem(key, value, cb));
 }
 
-async function cloudRemoveKeys(cs: any, keys: string[]): Promise<void> {
+async function cloudRemoveKeys(cs: any, keys: string[]): Promise&lt;void&gt; {
   if (!keys.length) return;
   if (typeof cs.removeItems === 'function') {
-    await cloudCall<boolean>((cb) => cs.removeItems(keys, cb));
+    await cloudCall&lt;boolean&gt;((cb) => cs.removeItems(keys, cb));
   } else if (typeof cs.removeItem === 'function') {
     for (const k of keys) {
-      await cloudCall<boolean>((cb) => cs.removeItem(k, cb));
+      await cloudCall&lt;boolean&gt;((cb) => cs.removeItem(k, cb));
     }
   }
 }
@@ -3646,7 +3786,7 @@ async function cloudGetJSON(cs: any, baseKey: string): Promise<{ exists: boolean
   }
 }
 
-async function cloudSetJSON(cs: any, baseKey: string, value: any): Promise<void> {
+async function cloudSetJSON(cs: any, baseKey: string, value: any): Promise&lt;void&gt; {
   const prevRaw = await cloudGetRaw(cs, baseKey).catch(() => null);
   let prevChunks = 0;
   try {
@@ -3718,7 +3858,7 @@ function mergeProgressData(localProg: any, cloudProg: any) {
     };
   });
 
-  const seen = new Set<string>();
+  const seen = new Set&lt;string&gt;();
   const history: any[] = [];
   [...(Array.isArray(a.history) ? a.history : []), ...(Array.isArray(b.history) ? b.history : [])].forEach((item) => {
     if (!item || typeof item !== 'object') return;
@@ -3860,8 +4000,8 @@ export default function App() {
     getTelegramCloudStorage() ? 'syncing' : 'local'
   );
   const cloudHydratedRef = useRef(false);
-  const pendingCloudSyncRef = useRef<any>(null);
-  const cloudTimerRef = useRef<any>(null);
+  const pendingCloudSyncRef = useRef&lt;any&gt;(null);
+  const cloudTimerRef = useRef&lt;any&gt;(null);
   const syncMetaRef = useRef(readLocalMeta());
   const skipNextCloudWriteRef = useRef(false);
 
@@ -4412,13 +4552,13 @@ export default function App() {
   const streakVal = progress.streak || 0;
 
   return (
-    <div className="min-h-screen bulma-page font-sans selection:bg-[#00D1B2]/25">
-      <style>{`
+    &lt;div className=&quot;min-h-screen bulma-page font-sans selection:bg-[#00D1B2]/25&quot;&gt;
+      &lt;style&gt;{`
         .bulma-page {
           background:
-            radial-gradient(900px 520px at 8% -4%, rgba(79, 70, 229, 0.055), transparent 60%),
+            radial-gradient(900px 520px at 8% -4%, rgba(56, 189, 248, 0.075), transparent 60%),
             radial-gradient(760px 460px at 95% 4%, rgba(15, 118, 110, 0.055), transparent 58%),
-            linear-gradient(180deg, #FAFAFC 0%, #F4F5F8 55%, #EFF1F6 100%);
+            linear-gradient(180deg, #F8FBFF 0%, #F2F6FA 55%, #ECF1F7 100%);
           color: #0F172A;
           -webkit-font-smoothing: antialiased;
           -moz-osx-font-smoothing: grayscale;
@@ -4467,6 +4607,8 @@ export default function App() {
             0 14px 28px -12px rgba(15, 23, 42, 0.10);
         }
         .bulma-btn {
+          position: relative;
+          overflow: visible;
           letter-spacing: -0.005em;
           transition:
             background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
@@ -4474,6 +4616,57 @@ export default function App() {
             color 0.2s ease,
             box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1),
             transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        /* Лёгкий снежок на верхнем крае кнопок */
+        .bulma-btn::before {
+          content: '';
+          position: absolute;
+          top: -3px;
+          left: 8px;
+          right: 8px;
+          height: 6px;
+          pointer-events: none;
+          border-radius: 999px;
+          background:
+            radial-gradient(ellipse 14px 4px at 16% 65%, rgba(255, 255, 255, 0.98) 65%, transparent 72%),
+            radial-gradient(ellipse 10px 3.5px at 42% 55%, rgba(255, 255, 255, 0.94) 65%, transparent 72%),
+            radial-gradient(ellipse 15px 4px at 74% 62%, rgba(255, 255, 255, 0.97) 65%, transparent 72%),
+            linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(224, 242, 254, 0.72) 100%);
+          box-shadow: 0 1px 2px rgba(125, 179, 224, 0.35);
+          opacity: 0.92;
+        }
+        .bulma-btn.bulma-box::before {
+          left: 16px;
+          right: 16px;
+          height: 7px;
+          top: -3px;
+          opacity: 0.85;
+        }
+        /* Лёгкая снежная шапка на логотипе и названии приложения */
+        .snow-logo-wrap {
+          position: relative;
+        }
+        .snow-logo-cap {
+          position: absolute;
+          top: -5px;
+          left: -2px;
+          right: -2px;
+          height: 11px;
+          pointer-events: none;
+          filter: drop-shadow(0 1px 1.5px rgba(56, 128, 185, 0.22));
+        }
+        .snow-title-wrap {
+          position: relative;
+          display: inline-block;
+        }
+        .snow-title-cap {
+          position: absolute;
+          top: -6px;
+          left: -2px;
+          right: -3px;
+          height: 9px;
+          pointer-events: none;
+          filter: drop-shadow(0 1px 1px rgba(56, 128, 185, 0.2));
         }
         .bulma-btn:hover:not(:disabled) {
           transform: translateY(-1px);
@@ -4496,8 +4689,9 @@ export default function App() {
         .logikum-fade-in { animation: logikumFadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
         .logikum-sheet-up { animation: logikumSheetUp 0.32s cubic-bezier(0.16, 1, 0.3, 1); }
         .logikum-pop-in { animation: logikumPopIn 0.26s cubic-bezier(0.16, 1, 0.3, 1); }
-      `}</style>
-      <ConfettiOverlay triggerKey={confettiKey} />
+      `}&lt;/style&gt;
+      &lt;ConfettiOverlay triggerKey={confettiKey} /&gt;
+      &lt;SnowfallOverlay /&gt;
 
       {/* ВЕРХНЯЯ ПАНЕЛЬ В СТИЛЕ BULMA CSS */}
       <header className="sticky top-0 z-30 bulma-navbar">
@@ -4506,12 +4700,50 @@ export default function App() {
             onClick={() => { sfx.click(); setView('map'); }}
             className="flex items-center gap-2.5 text-left group"
           >
-            <div className="w-9 h-9 rounded-lg bg-[#00D1B2] text-white flex items-center justify-center shadow-sm group-hover:bg-[#00C4A7] transition">
+            <div className="snow-logo-wrap w-9 h-9 rounded-lg bg-[#00D1B2] text-white flex items-center justify-center shadow-sm group-hover:bg-[#00C4A7] transition">
+              <svg
+                className="snow-logo-cap"
+                viewBox="0 0 40 12"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M2 9.5C2 5.2 6.5 3.5 11.5 4.2C14.8 1.6 22.5 1.4 26.8 4C31.2 2.8 38 4.4 38 8.8C38 10.2 35.8 10.8 34.4 9.6C32.5 8.1 29.8 8.3 27.6 9.6C24.9 11.1 20.8 9.2 17.8 9.2C14.4 9.2 11.2 11.2 7.8 9.7C5.4 8.7 2 11 2 9.5Z"
+                  fill="#FFFFFF"
+                />
+                <path
+                  d="M3.5 8.8C6 7.9 8.2 9.4 11 9.1C14 8.8 16.2 7.8 18.8 8.4C21.8 9.1 24.8 10 27.4 8.8C30.2 7.5 33.2 7.8 35.5 9.1"
+                  stroke="#BAE6FD"
+                  strokeWidth="1"
+                  strokeLinecap="round"
+                  opacity="0.75"
+                />
+              </svg>
               <Calculator className="w-5 h-5" />
             </div>
             <div>
               <div className="font-bold text-base tracking-tight text-[#363636] leading-tight">
-                Логикум
+                <span className="snow-title-wrap">
+                  Логикум
+                  <svg
+                    className="snow-title-cap"
+                    viewBox="0 0 74 10"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M1 7.8C3.5 4.2 9.2 3.2 14.5 5C18.5 2 26.5 1.5 31.8 4.4C36.8 2.6 43.2 3.4 47.4 5.2C52.8 2 62.5 2 68.5 5.2C70.6 4.4 73 5.4 73 7.2C73 8.4 70.8 8.6 69.2 7.6C65.4 6 60.4 7.8 55.2 6.8C50.6 6 46 8.2 41 6.8C36 5.6 31.2 7.8 26.2 6.6C20.6 5.4 15.2 7.8 9.4 6.8C5.6 6.2 1.8 8.8 1 7.8Z"
+                      fill="#FFFFFF"
+                    />
+                    <path
+                      d="M4 7.1C9.5 6.1 14 7.3 19.5 6.4C25.2 5.4 30.8 7.2 36.6 6.2C42.2 5.3 47.8 7.2 54.4 6.3C60.2 5.6 65.4 6.8 70.2 7"
+                      stroke="#BAE6FD"
+                      strokeWidth="0.9"
+                      strokeLinecap="round"
+                      opacity="0.78"
+                    />
+                  </svg>
+                </span>
               </div>
               <div className="text-[11px] font-medium text-[#7A7A7A] leading-tight">
                 Математика • 4–7 классы
