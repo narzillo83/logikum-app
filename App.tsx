@@ -3225,7 +3225,7 @@ function WordProblemStudio({ onGoToMap }) {
           <button
             key={m.id}
             onClick={() => selectModel(i)}
-            className={`p-2.5 rounded-2xl border text-left text-xs font-extrabold transition ${
+            className={`snow-cap-btn p-2.5 rounded-2xl border text-left text-xs font-extrabold transition ${
               modelIdx === i
                 ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
                 : 'bg-white text-slate-700 border-slate-200 hover:bg-amber-50'
@@ -3314,7 +3314,7 @@ function WordProblemStudio({ onGoToMap }) {
               {chosenOpt === step.correct && (
                 <button
                   onClick={nextStep}
-                  className="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold shrink-0"
+                  className="snow-cap-btn px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold shrink-0"
                 >
                   {stepIdx < model.steps.length - 1 ? 'Следующий шаг →' : 'К темам! →'}
                 </button>
@@ -3352,7 +3352,7 @@ function HelpfulTipsSection({ onGoToMap, canReturnToTask = false, onReturnToTask
             <button
               key={t.id}
               onClick={() => { sfx.click(); setTab(t.id); }}
-              className={`px-3.5 py-2 rounded-2xl text-xs font-extrabold flex items-center gap-1.5 border transition ${
+              className={`snow-cap-btn px-3.5 py-2 rounded-2xl text-xs font-extrabold flex items-center gap-1.5 border transition ${
                 tab === t.id
                   ? 'bg-purple-600 text-white border-purple-600 shadow-sm'
                   : 'bg-white text-slate-700 border-slate-200 hover:bg-purple-50'
@@ -3366,7 +3366,7 @@ function HelpfulTipsSection({ onGoToMap, canReturnToTask = false, onReturnToTask
         {canReturnToTask && onReturnToTask && (
           <button
             onClick={onReturnToTask}
-            className="px-3.5 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition"
+            className="snow-cap-btn px-3.5 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition"
           >
             <ChevronLeft className="w-4 h-4" /> Вернуться к заданию
           </button>
@@ -4607,7 +4607,7 @@ export default function App() {
         }
         .bulma-btn {
           position: relative;
-          overflow: visible;
+          overflow: visible !important;
           letter-spacing: -0.005em;
           transition:
             background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
@@ -4616,48 +4616,63 @@ export default function App() {
             box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1),
             transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
         }
-        /* Пышный естественный снег на верхнем крае всех кнопок */
-        .bulma-btn::before {
+        /* Плотный (жирный) пушистый снег на всех кликабельных кнопках — чистый CSS, работает везде */
+        .bulma-btn::before,
+        .snow-cap-btn::before {
           content: '';
           position: absolute;
-          top: -7px;
-          left: 1px;
-          right: 1px;
-          height: 13px;
+          top: -6px;
+          left: -1px;
+          right: -1px;
+          height: 11px;
+          z-index: 2;
           pointer-events: none;
-          background-repeat: no-repeat;
-          background-size: 100% 100%;
-          background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20120%2020%27%20preserveAspectRatio=%27none%27%3E%20%3Cdefs%3E%20%3ClinearGradient%20id=%27g%27%20x1=%270%27%20y1=%270%27%20x2=%270%27%20y2=%271%27%3E%20%3Cstop%20offset=%270%25%27%20stop-color=%27#FFFFFF%27%20stop-opacity=%271%27/%3E%20%3Cstop%20offset=%2762%25%27%20stop-color=%27#F2F8FF%27%20stop-opacity=%270.97%27/%3E%20%3Cstop%20offset=%27100%25%27%20stop-color=%27#C4DDF4%27%20stop-opacity=%270.82%27/%3E%20%3C/linearGradient%3E%20%3Cfilter%20id=%27s%27%20x=%27-5%25%27%20y=%27-20%25%27%20width=%27110%25%27%20height=%27160%25%27%3E%20%3CfeDropShadow%20dx=%270%27%20dy=%271.6%27%20stdDeviation=%271.3%27%20flood-color=%27#0F2942%27%20flood-opacity=%270.18%27/%3E%20%3C/filter%3E%20%3C/defs%3E%20%3Cpath%20filter=%27url%28#s%29%27%20fill=%27url%28#g%29%27%20d=%27M0,14%20C2.5,7.2%208.5,3.2%2017,4.2%20C24,5%2028.5,1.2%2040,2.4%20C51.5,3.6%2056,7.6%2067,6.2%20C78,4.8%2083,1.8%2095,3.4%20C105,4.7%20111.5,2.8%20117.5,7.4%20C119.2,9%20120,11.6%20120,14.2%20C110,12.2%2099,15.6%2087,13.6%20C76,11.8%2067,16.4%2054,14.2%20C42,12.2%2033,16.4%2021,13.4%20C11,11.2%205,15.4%200,14%20Z%27/%3E%20%3Cpath%20fill=%27#FFFFFF%27%20opacity=%270.85%27%20d=%27M10,6.2%20C17,4.8%2025,3.4%2038,3.6%20C46,3.8%2053,5.2%2062,6.4%20C52,6.8%2042,5.6%2032,5.8%20C21,6%2015,6.8%2010,6.2%20Z%27/%3E%20%3Cpath%20fill=%27#FFFFFF%27%20opacity=%270.8%27%20d=%27M74,5.4%20C82,3.4%2092,3.2%20103,4.8%20C95,5.6%2085,5.8%2074,5.4%20Z%27/%3E%20%3C/svg%3E");
-          opacity: 0.98;
-          transition: opacity 0.22s ease, transform 0.22s ease;
+          border-radius: 999px 999px 6px 6px;
+          background:
+            radial-gradient(ellipse 14px 8px at 14% 72%, #FFFFFF 64%, rgba(219, 234, 254, 0.95) 82%, transparent 86%),
+            radial-gradient(ellipse 19px 10px at 36% 68%, #FFFFFF 66%, rgba(219, 234, 254, 0.95) 83%, transparent 87%),
+            radial-gradient(ellipse 15px 8.5px at 58% 72%, #FFFFFF 64%, rgba(219, 234, 254, 0.95) 82%, transparent 86%),
+            radial-gradient(ellipse 20px 10px at 80% 66%, #FFFFFF 66%, rgba(219, 234, 254, 0.95) 83%, transparent 87%),
+            radial-gradient(ellipse 12px 7.5px at 94% 76%, #FFFFFF 64%, rgba(219, 234, 254, 0.95) 82%, transparent 86%),
+            linear-gradient(180deg, #FFFFFF 0%, #EEF6FF 58%, #CBE4FB 100%);
+          border-bottom: 1.5px solid rgba(147, 197, 253, 0.72);
+          box-shadow:
+            0 2px 3px rgba(30, 58, 108, 0.24),
+            inset 0 2px 2px rgba(255, 255, 255, 1);
         }
-        .bulma-btn:nth-child(3n+2)::before {
-          background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20120%2020%27%20preserveAspectRatio=%27none%27%3E%20%3Cdefs%3E%20%3ClinearGradient%20id=%27g%27%20x1=%270%27%20y1=%270%27%20x2=%270%27%20y2=%271%27%3E%20%3Cstop%20offset=%270%25%27%20stop-color=%27#FFFFFF%27%20stop-opacity=%271%27/%3E%20%3Cstop%20offset=%2760%25%27%20stop-color=%27#F3F9FF%27%20stop-opacity=%270.96%27/%3E%20%3Cstop%20offset=%27100%25%27%20stop-color=%27#C2DCF3%27%20stop-opacity=%270.80%27/%3E%20%3C/linearGradient%3E%20%3Cfilter%20id=%27s%27%20x=%27-5%25%27%20y=%27-20%25%27%20width=%27110%25%27%20height=%27160%25%27%3E%20%3CfeDropShadow%20dx=%270%27%20dy=%271.6%27%20stdDeviation=%271.3%27%20flood-color=%27#0F2942%27%20flood-opacity=%270.18%27/%3E%20%3C/filter%3E%20%3C/defs%3E%20%3Cpath%20filter=%27url%28#s%29%27%20fill=%27url%28#g%29%27%20d=%27M0,13.8%20C4,8.6%2012,7.8%2020,5.2%20C28.5,2.4%2036.5,1.2%2047,4.2%20C55,6.5%2062,5.2%2072,2.4%20C82,-0.2%2091,2.2%20100,5.4%20C107.5,8%20114.5,6.4%20120,13.2%20C112,15.6%20102,12%2091,14.2%20C79,16.6%2067,12.4%2055,14.6%20C43,16.8%2032,12.2%2020,14.8%20C11,16.4%205,12.8%200,13.8%20Z%27/%3E%20%3Cpath%20fill=%27#FFFFFF%27%20opacity=%270.85%27%20d=%27M25,4.8%20C34,2.8%2043,3.2%2053,5.4%20C44,5.8%2034,5.4%2025,4.8%20Z%27/%3E%20%3Cpath%20fill=%27#FFFFFF%27%20opacity=%270.82%27%20d=%27M67,4.2%20C77,1.8%2089,2%2098,5.2%20C88,5.6%2077,5.2%2067,4.2%20Z%27/%3E%20%3C/svg%3E");
-          top: -7.5px;
-          left: 0px;
-          right: 2px;
+        .bulma-btn:nth-child(2n)::before,
+        .snow-cap-btn:nth-child(2n)::before {
+          background:
+            radial-gradient(ellipse 18px 9.5px at 18% 66%, #FFFFFF 66%, rgba(219, 234, 254, 0.95) 83%, transparent 87%),
+            radial-gradient(ellipse 14px 8px at 41% 74%, #FFFFFF 64%, rgba(219, 234, 254, 0.95) 82%, transparent 86%),
+            radial-gradient(ellipse 21px 10px at 66% 64%, #FFFFFF 66%, rgba(219, 234, 254, 0.95) 83%, transparent 87%),
+            radial-gradient(ellipse 15px 8.5px at 88% 72%, #FFFFFF 64%, rgba(219, 234, 254, 0.95) 82%, transparent 86%),
+            linear-gradient(180deg, #FFFFFF 0%, #EEF6FF 58%, #CBE4FB 100%);
         }
-        .bulma-btn:nth-child(3n)::before {
-          background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20120%2020%27%20preserveAspectRatio=%27none%27%3E%20%3Cdefs%3E%20%3ClinearGradient%20id=%27g%27%20x1=%270%27%20y1=%270%27%20x2=%270%27%20y2=%271%27%3E%20%3Cstop%20offset=%270%25%27%20stop-color=%27#FFFFFF%27%20stop-opacity=%271%27/%3E%20%3Cstop%20offset=%2764%25%27%20stop-color=%27#EFF6FE%27%20stop-opacity=%270.96%27/%3E%20%3Cstop%20offset=%27100%25%27%20stop-color=%27#BED8F0%27%20stop-opacity=%270.80%27/%3E%20%3C/linearGradient%3E%20%3Cfilter%20id=%27s%27%20x=%27-5%25%27%20y=%27-20%25%27%20width=%27110%25%27%20height=%27160%25%27%3E%20%3CfeDropShadow%20dx=%270%27%20dy=%271.5%27%20stdDeviation=%271.2%27%20flood-color=%27#0F2942%27%20flood-opacity=%270.17%27/%3E%20%3C/filter%3E%20%3C/defs%3E%20%3Cpath%20filter=%27url%28#s%29%27%20fill=%27url%28#g%29%27%20d=%27M0,14%20C5.5,6.8%2014.5,3.2%2025,5.4%20C34,7.2%2042,7.8%2053,4.2%20C63,1.2%2073,1.8%2082,4.8%20C90,7.4%2098,7.6%20108,3.8%20C113.5,1.8%20118,6.2%20120,13.6%20C113,15.8%20102,12.2%2090,14.6%20C78,17%2066,12.4%2054,14.8%20C41,17.2%2030,12.6%2019,15%20C10,16.6%204,12.8%200,14%20Z%27/%3E%20%3Cpath%20fill=%27#FFFFFF%27%20opacity=%270.85%27%20d=%27M12,6.4%20C21,4.6%2031,5.4%2040,6.8%20C30,7.2%2020,7%2012,6.4%20Z%27/%3E%20%3Cpath%20fill=%27#FFFFFF%27%20opacity=%270.82%27%20d=%27M55,5%20C66,2.4%2076,2.6%2085,5.6%20C75,6%2065,5.8%2055,5%20Z%27/%3E%20%3C/svg%3E");
-          top: -6.5px;
-          left: 2px;
-          right: 0px;
-        }
-        /* Для крупных карточек тем — широкий пушистый слой снега вдоль верхнего края */
         .bulma-btn.bulma-box::before {
-          left: 2px;
-          right: 2px;
-          width: auto;
-          height: 15px;
-          top: -8px;
-          background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20240%2020%27%20preserveAspectRatio=%27none%27%3E%20%3Cdefs%3E%20%3ClinearGradient%20id=%27g%27%20x1=%270%27%20y1=%270%27%20x2=%270%27%20y2=%271%27%3E%20%3Cstop%20offset=%270%25%27%20stop-color=%27#FFFFFF%27%20stop-opacity=%271%27/%3E%20%3Cstop%20offset=%2766%25%27%20stop-color=%27#F2F8FE%27%20stop-opacity=%270.95%27/%3E%20%3Cstop%20offset=%27100%25%27%20stop-color=%27#C6DFF5%27%20stop-opacity=%270.65%27/%3E%20%3C/linearGradient%3E%20%3Cfilter%20id=%27s%27%20x=%27-3%25%27%20y=%27-20%25%27%20width=%27106%25%27%20height=%27160%25%27%3E%20%3CfeDropShadow%20dx=%270%27%20dy=%271.4%27%20stdDeviation=%271.2%27%20flood-color=%27#0F2942%27%20flood-opacity=%270.14%27/%3E%20%3C/filter%3E%20%3C/defs%3E%20%3Cpath%20filter=%27url%28#s%29%27%20fill=%27url%28#g%29%27%20d=%27M0,14.5%20C5,6.8%2014,3.2%2028,4.6%20C42,6%2052,2%2072,3.4%20C90,4.6%20102,8.4%20120,6.8%20C138,5.2%20152,2%20174,3.8%20C194,5.4%20206,2.6%20222,5.6%20C231,7.3%20237,10.2%20240,14.2%20C222,12.2%20204,15.4%20184,13.6%20C164,11.8%20146,15.8%20124,14%20C102,12.2%2084,15.8%2062,13.8%20C40,11.8%2020,15.6%200,14.5%20Z%27/%3E%20%3Cpath%20fill=%27#FFFFFF%27%20opacity=%270.85%27%20d=%27M18,6.2%20C34,4.2%2052,3.8%2070,4.6%20C52,5.8%2034,6.4%2018,6.2%20Z%27/%3E%20%3Cpath%20fill=%27#FFFFFF%27%20opacity=%270.82%27%20d=%27M146,5.2%20C164,3.2%20184,3.4%20202,5.6%20C182,6%20164,5.8%20146,5.2%20Z%27/%3E%20%3C/svg%3E");
-          opacity: 0.96;
+          top: -7px;
+          left: 4px;
+          right: 4px;
+          height: 13px;
         }
-        .bulma-btn.bulma-box:nth-child(2n)::before {
-          transform: scaleX(-1);
+        .snow-cap-btn {
+          position: relative;
+          overflow: visible !important;
         }
-        .bulma-btn:hover::before {
-          opacity: 1;
+        /* Плотная снежная шапка на иконке логотипа (калькулятор) */
+        .snow-logo-wrap {
+          position: relative;
+          overflow: visible !important;
+        }
+        .snow-logo-cap {
+          position: absolute;
+          top: -7px;
+          left: -4px;
+          right: -4px;
+          height: 16px;
+          z-index: 3;
+          pointer-events: none;
+          filter: drop-shadow(0 2px 2px rgba(6, 78, 69, 0.34));
         }
         .bulma-btn:hover:not(:disabled) {
           transform: translateY(-1px);
@@ -4691,7 +4706,32 @@ export default function App() {
             onClick={() => { sfx.click(); setView('map'); }}
             className="flex items-center gap-2.5 text-left group"
           >
-            <div className="w-9 h-9 rounded-lg bg-[#00D1B2] text-white flex items-center justify-center shadow-sm group-hover:bg-[#00C4A7] transition">
+            <div className="snow-logo-wrap w-9 h-9 rounded-lg bg-[#00D1B2] text-white flex items-center justify-center shadow-sm group-hover:bg-[#00C4A7] transition">
+              <svg
+                className="snow-logo-cap"
+                viewBox="0 0 44 16"
+                fill="none"
+                aria-hidden="true"
+              >
+                <defs>
+                  <linearGradient id="logoSnowThick" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#FFFFFF" />
+                    <stop offset="65%" stopColor="#EDF6FF" />
+                    <stop offset="100%" stopColor="#B8DDF8" />
+                  </linearGradient>
+                </defs>
+                <path
+                  fill="url(#logoSnowThick)"
+                  d="M2,11.8 C1.6,7.2 4.6,3.4 9.8,3.8 C13.2,4 16.2,0.8 22.4,1.2 C28.2,1.6 31.8,3.8 35.8,3.8 C40.2,3.8 42.6,7.2 42,11.5 C41.6,13.6 39.2,14.2 37.6,12.8 C35.8,11.2 32.8,10.8 30.2,12.2 C27.2,13.8 23.6,11.2 19.8,12 C16.2,12.8 13,11.2 9.4,12.4 C6.4,13.4 2.3,14.2 2,11.8 Z"
+                />
+                <path
+                  d="M6.5,5.6 C10.8,4.6 15.8,2.6 22.2,2.6 C27.8,2.6 32.8,4.6 37.2,5.6"
+                  stroke="#FFFFFF"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  opacity="0.95"
+                />
+              </svg>
               <Calculator className="w-5 h-5" />
             </div>
             <div>
@@ -5102,14 +5142,14 @@ export default function App() {
                       {task.visual && (
                         <button
                           onClick={() => { sfx.click(); updateCurrentSlot({ showVisual: !showVisual }); }}
-                          className="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold flex items-center gap-1"
+                          className="snow-cap-btn px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold flex items-center gap-1"
                         >
                           <Eye className="w-3.5 h-3.5" /> {showVisual ? 'Скрыть схему' : 'Схема'}
                         </button>
                       )}
                       <button
                         onClick={() => { sfx.click(); updateCurrentSlot({ scratchOpen: !scratchOpen }); }}
-                        className={`px-2.5 py-1 rounded-lg border text-xs font-bold flex items-center gap-1 ${
+                        className={`snow-cap-btn px-2.5 py-1 rounded-lg border text-xs font-bold flex items-center gap-1 ${
                           scratchOpen
                             ? 'bg-indigo-600 text-white border-indigo-600'
                             : 'bg-indigo-50 text-indigo-700 border-indigo-200'
@@ -5122,7 +5162,7 @@ export default function App() {
                           sfx.click();
                           setShowMemo((v) => !v);
                         }}
-                        className={`px-2.5 py-1 rounded-lg border text-xs font-bold flex items-center gap-1 transition ${
+                        className={`snow-cap-btn px-2.5 py-1 rounded-lg border text-xs font-bold flex items-center gap-1 transition ${
                           showMemo
                             ? 'bg-teal-600 text-white border-teal-600 shadow-sm'
                             : 'bg-teal-50 hover:bg-teal-100 text-teal-800 border-teal-200'
@@ -5133,7 +5173,7 @@ export default function App() {
                       </button>
                       <button
                         onClick={nextTask}
-                        className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold flex items-center gap-1"
+                        className="snow-cap-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold flex items-center gap-1"
                       >
                         <RefreshCw className="w-3.5 h-3.5" /> Другое задание
                       </button>
@@ -5358,7 +5398,7 @@ export default function App() {
                         const nextKey = opt.id === 'never' ? '' : getResetCycleKey(nextBase, new Date());
                         setResetSettings({ ...nextBase, lastResetKey: nextKey });
                       }}
-                      className={`px-3 py-1.5 rounded-lg transition ${
+                      className={`snow-cap-btn px-3 py-1.5 rounded-lg transition ${
                         resetSettings.mode === opt.id
                           ? 'bg-white text-purple-700 shadow-sm'
                           : 'text-slate-600 hover:text-slate-900'
@@ -5477,7 +5517,7 @@ export default function App() {
                       haptic.medium();
                       setConfirmResetOpen(true);
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1"
+                    className="snow-cap-btn px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1"
                   >
                     <Trash2 className="w-3.5 h-3.5" /> Сбросить статистику
                   </button>
